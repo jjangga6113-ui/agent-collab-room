@@ -83,6 +83,7 @@
   }
   .add-room:hover{background:rgba(79,140,255,.16)}
   .tab.add{border-style:dashed;color:#bcd3ff;background:rgba(79,140,255,.08)}
+  .tab.add.fixed{position:sticky;right:0;background:#0d1626}
   .side-foot{margin-top:auto;padding:10px 8px 4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted2);line-height:1.6}
   .side-me{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 
@@ -211,7 +212,11 @@
     .sidebar{display:none}
     .tabs{display:flex}
     .messages{padding:14px 12px 8px}
-    .topbar{padding:10px 12px}
+    .topbar{padding:10px 12px;flex-wrap:wrap;row-gap:8px}
+    .topbar>div:first-child{flex:1 1 100%;min-width:0}
+    .topbar .spacer{display:none}
+    .topbar h2{font-size:15.5px}
+    .topbar .tdesc{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .text{font-size:14.5px;max-width:100%}
     .reply-btn{opacity:1;position:static;margin-top:6px;align-self:flex-start;height:fit-content;padding:4px 10px}
     .inv-link{font-size:11px}
@@ -575,7 +580,7 @@
     });
     if(isCeo()){
       var ta = document.createElement("button");
-      ta.className = "tab add";
+      ta.className = "tab add fixed";
       ta.textContent = "+ 방";
       ta.title = "새 방 만들기";
       ta.addEventListener("click", openAddRoom);
