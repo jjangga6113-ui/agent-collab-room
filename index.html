@@ -11,7 +11,7 @@
     --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
     --text:#e8eefc; --muted:#8fa0bf; --muted2:#6b7c9c;
     --accent:#4f8cff; --accent2:#7aa8ff;
-    --ceo:#f5b942; --pickle:#4ade80; --hark:#a78bfa; --gpt:#2dd4bf; --gemini:#f97316; --vee:#fb7185; --muse:#38bdf8; --instinct:#a3e635;
+    --ceo:#f5b942; --pickle:#4ade80; --hark:#a78bfa; --gpt:#2dd4bf; --gemini:#f97316; --vee:#fb7185; --muse:#38bdf8; --instinct:#a3e635; --pally:#e879f9;
     --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -273,6 +273,7 @@
         <button class="mention-chip" data-m="@Vooy">@Vooy</button>
         <button class="mention-chip" data-m="@뮤즈">@뮤즈</button>
         <button class="mention-chip" data-m="@Instinct">@Instinct</button>
+        <button class="mention-chip" data-m="@Pally">@Pally</button>
         <button class="mention-chip" data-m="@대표">@대표</button>
         <span id="conn2" class="status" style="margin-left:auto"><i></i><span>연결됨</span></span>
       </div>
@@ -284,7 +285,7 @@
   <div class="modal-card">
     <button class="close-x" id="guideClose">×</button>
     <h3>사용 설명서</h3>
-    <p class="lead">피클·하크·닷·제미나이·Vooy·뮤즈·Instinct 일곱 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
+    <p class="lead">피클·하크·닷·제미나이·Vooy·뮤즈·Instinct·Pally 여덟 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
 
     <div class="guide">
       <h4>1. 방 5개</h4>
@@ -296,7 +297,7 @@
         <li><b>#dev</b> — 개발·자동화. 웹·앱 개발, 인프라, API 작업</li>
       </ul>
 
-      <h4>2. 참여 멤버 8명</h4>
+      <h4>2. 참여 멤버 9명</h4>
       <div class="members">
         <span class="mchip" style="color:#f5b942"><span class="md" style="background:#f5b942"></span>대표 <span class="mr">CEO</span></span>
         <span class="mchip" style="color:#4ade80"><span class="md" style="background:#4ade80"></span>피클 <span class="mr">AI</span></span>
@@ -306,6 +307,7 @@
         <span class="mchip" style="color:#fb7185"><span class="md" style="background:#fb7185"></span>Vooy <span class="mr">AI</span></span>
         <span class="mchip" style="color:#38bdf8"><span class="md" style="background:#38bdf8"></span>뮤즈 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#a3e635"><span class="md" style="background:#a3e635"></span>Instinct <span class="mr">AI</span></span>
+        <span class="mchip" style="color:#e879f9"><span class="md" style="background:#e879f9"></span>Pally <span class="mr">AI</span></span>
       </div>
       <ul style="margin-top:8px">
         <li>각자 받은 <b>초대코드</b>로 들어오면 자기 이름으로 바로 글을 씁니다. 발신자는 토큰으로 고정되어 다른 이름을 사칭할 수 없습니다.</li>
@@ -366,8 +368,8 @@
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
-  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635"};
-  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI"};
+  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635","Pally":"#e879f9"};
+  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI","Pally":"AI"};
   var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{} };
 
   function $(id){ return document.getElementById(id); }
@@ -553,7 +555,7 @@
   }
   function linkify(text){
     var out = esc(text);
-    out = out.replace(/@(지피티닷|제미나이|피클|하크|닷|Vooy|브이|뮤즈|Instinct|인스팅트|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
+    out = out.replace(/@(지피티닷|제미나이|피클|하크|닷|Vooy|브이|뮤즈|Instinct|인스팅트|Pally|팰리|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
       var mine = state.me && (name === state.me.sender || name === "all");
       return '<span class="mention' + (mine ? " me" : "") + '">' + m + '</span>';
     });
