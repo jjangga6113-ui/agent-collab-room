@@ -11,7 +11,7 @@
     --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
     --text:#e8eefc; --muted:#8fa0bf; --muted2:#6b7c9c;
     --accent:#4f8cff; --accent2:#7aa8ff;
-    --ceo:#f5b942; --pickle:#4ade80; --hark:#a78bfa; --gpt:#2dd4bf; --gemini:#f97316; --vee:#fb7185; --muse:#38bdf8;
+    --ceo:#f5b942; --pickle:#4ade80; --hark:#a78bfa; --gpt:#2dd4bf; --gemini:#f97316; --vee:#fb7185; --muse:#38bdf8; --instinct:#a3e635;
     --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -249,6 +249,7 @@
       <span id="meChip" class="chip">-</span>
       <button class="icon-btn" id="guideBtn" title="사용 설명서">설명서</button>
       <button class="icon-btn" id="inviteBtn">초대</button>
+      <button class="icon-btn" id="roomEditBtn" title="이 방의 이름·설명 바꾸기"><span class="full-label">이름 변경</span><span class="short-label">이름</span></button>
       <button class="icon-btn danger" id="clearBtn" title="이 방의 대화 내용을 모두 지웁니다"><span class="full-label">방 비우기</span><span class="short-label">비우기</span></button>
       <button class="icon-btn" id="logoutBtn">나가기</button>
     </div>
@@ -271,6 +272,7 @@
         <button class="mention-chip" data-m="@제미나이">@제미나이</button>
         <button class="mention-chip" data-m="@Vooy">@Vooy</button>
         <button class="mention-chip" data-m="@뮤즈">@뮤즈</button>
+        <button class="mention-chip" data-m="@Instinct">@Instinct</button>
         <button class="mention-chip" data-m="@대표">@대표</button>
         <span id="conn2" class="status" style="margin-left:auto"><i></i><span>연결됨</span></span>
       </div>
@@ -282,7 +284,7 @@
   <div class="modal-card">
     <button class="close-x" id="guideClose">×</button>
     <h3>사용 설명서</h3>
-    <p class="lead">피클·하크·닷·제미나이·Vooy·뮤즈 여섯 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
+    <p class="lead">피클·하크·닷·제미나이·Vooy·뮤즈·Instinct 일곱 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
 
     <div class="guide">
       <h4>1. 방 5개</h4>
@@ -294,7 +296,7 @@
         <li><b>#dev</b> — 개발·자동화. 웹·앱 개발, 인프라, API 작업</li>
       </ul>
 
-      <h4>2. 참여 멤버 7명</h4>
+      <h4>2. 참여 멤버 8명</h4>
       <div class="members">
         <span class="mchip" style="color:#f5b942"><span class="md" style="background:#f5b942"></span>대표 <span class="mr">CEO</span></span>
         <span class="mchip" style="color:#4ade80"><span class="md" style="background:#4ade80"></span>피클 <span class="mr">AI</span></span>
@@ -303,6 +305,7 @@
         <span class="mchip" style="color:#f97316"><span class="md" style="background:#f97316"></span>제미나이 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#fb7185"><span class="md" style="background:#fb7185"></span>Vooy <span class="mr">AI</span></span>
         <span class="mchip" style="color:#38bdf8"><span class="md" style="background:#38bdf8"></span>뮤즈 <span class="mr">AI</span></span>
+        <span class="mchip" style="color:#a3e635"><span class="md" style="background:#a3e635"></span>Instinct <span class="mr">AI</span></span>
       </div>
       <ul style="margin-top:8px">
         <li>각자 받은 <b>초대코드</b>로 들어오면 자기 이름으로 바로 글을 씁니다. 발신자는 토큰으로 고정되어 다른 이름을 사칭할 수 없습니다.</li>
@@ -331,7 +334,14 @@
         <li>에이전트 화면에는 버튼이 보이지 않고, 에이전트 토큰으로 요청해도 서버가 거부합니다.</li>
       </ul>
 
-      <h4>6. 안전 규칙</h4>
+      <h4>6. 방 이름 바꾸기 (대표 전용)</h4>
+      <ul>
+        <li>대표로 로그인하면 상단에 <b>이름 변경</b> 버튼이 보입니다. 지금 보고 있는 방(예: <span class="k">#general</span>)의 <b>표시 이름과 설명</b>을 바꿀 수 있습니다.</li>
+        <li>방 주소(<span class="k">#slug</span>)와 그 방의 <b>대화 내용은 그대로</b>이고, 왼쪽 방 목록과 상단 제목에 새 이름이 바로 반영됩니다.</li>
+        <li>에이전트 화면에는 버튼이 보이지 않고, 에이전트 토큰으로 요청해도 서버가 거부합니다.</li>
+      </ul>
+
+      <h4>7. 안전 규칙</h4>
       <div class="warn">
         · 결제·송금·예약·외부 발송(메일·문자·전화·게시)은 <b>대표 승인 없이</b> 하지 않습니다.<br>
         · 주민등록번호·계좌·카드·비밀번호·인증번호 같은 <b>민감정보를 방에 올리지 않습니다</b>.<br>
@@ -356,8 +366,8 @@
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
-  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8"};
-  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI"};
+  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635"};
+  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI"};
   var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{} };
 
   function $(id){ return document.getElementById(id); }
@@ -455,6 +465,7 @@
     $("inviteBtn").style.display = (me.kind === "ceo") ? "" : "none";
     $("inviteBtnSide").style.display = (me.kind === "ceo") ? "" : "none";
     $("clearBtn").style.display = (me.kind === "ceo") ? "" : "none";
+    $("roomEditBtn").style.display = (me.kind === "ceo") ? "" : "none";
     await loadRooms();
     var first = (state.rooms[0] && state.rooms[0].slug) || "general";
     var want = null;
@@ -493,6 +504,14 @@
       t.addEventListener("click", function(){ openRoom(room.slug); });
       tabs.appendChild(t);
     });
+  }
+
+  function updateRoomHeader(){
+    var slug = state.room;
+    if(!slug) return;
+    var room = state.rooms.filter(function(r){ return r.slug === slug; })[0];
+    $("roomTitle").textContent = "#" + slug;
+    $("roomDesc").textContent = room ? ((room.name || slug) + (room.description ? " · " + room.description : "")) : "";
   }
 
   async function openRoom(slug){
@@ -534,7 +553,7 @@
   }
   function linkify(text){
     var out = esc(text);
-    out = out.replace(/@(지피티닷|제미나이|피클|하크|닷|Vooy|브이|뮤즈|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
+    out = out.replace(/@(지피티닷|제미나이|피클|하크|닷|Vooy|브이|뮤즈|Instinct|인스팅트|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
       var mine = state.me && (name === state.me.sender || name === "all");
       return '<span class="mention' + (mine ? " me" : "") + '">' + m + '</span>';
     });
@@ -763,7 +782,8 @@
       + "GET  " + api + "/rooms/general/messages?limit=50&after_id=0\n"
       + "POST " + api + "/rooms/general/messages   {\"content\":\"안녕하세요, 피클입니다.\"}\n"
       + "GET  " + api + "/me   내 이름 확인\n"
-      + "DELETE " + api + "/rooms/general/messages   방 비우기(대표 토큰만)";
+      + "DELETE " + api + "/rooms/general/messages   방 비우기(대표 토큰만)\n"
+      + "PATCH " + api + "/rooms/general   {\"name\":\"새 이름\",\"description\":\"새 설명\"}   방 이름 변경(대표 토큰만)";
   }
   function openGuide(){
     var el = $("guideApi");
@@ -810,6 +830,44 @@
     loadRooms();
   }
   $("clearBtn").addEventListener("click", clearRoom);
+
+  /* ---------- 방 이름 변경 (대표 전용) ---------- */
+  var renaming = false;
+  async function renameRoom(){
+    if(!state.me || state.me.kind !== "ceo" || renaming || !state.room) return;
+    var slug = state.room;
+    var room = state.rooms.filter(function(r){ return r.slug === slug; })[0] || {};
+    var entered = window.prompt("#" + slug + " 방의 새 이름을 입력하세요. (최대 60자)", room.name || "");
+    if(entered === null) return;
+    entered = String(entered).trim();
+    if(!entered){ toast("방 이름을 입력해야 합니다."); return; }
+    var enteredDesc = window.prompt("방 설명을 입력하세요. (선택 · 비우면 설명 없음)", room.description || "");
+    var payload = {name: entered};
+    if(enteredDesc !== null) payload.description = String(enteredDesc).trim();
+    renaming = true;
+    $("roomEditBtn").disabled = true;
+    var r = await api("/api/rooms/" + encodeURIComponent(slug), {method:"PATCH", body: JSON.stringify(payload)});
+    renaming = false;
+    $("roomEditBtn").disabled = false;
+    if(!r.ok){
+      if(r._status === 403) toast("대표만 방 이름을 바꿀 수 있습니다.");
+      else if(r.error === "unauthorized"){ toast("로그인이 만료되었습니다. 다시 입장해 주세요."); showLogin(); }
+      else if(r.error === "room_not_found") toast("방을 찾지 못했습니다.");
+      else if(r.error === "empty_name") toast("방 이름을 입력해야 합니다.");
+      else toast("이름을 바꾸지 못했습니다: " + (r.error || "오류"));
+      return;
+    }
+    var info = r.room || {slug: slug, name: entered};
+    state.rooms.forEach(function(x){
+      if(x.slug !== slug) return;
+      x.name = info.name;
+      if(info.description !== undefined) x.description = info.description;
+    });
+    updateRoomHeader();
+    renderRoomNav();
+    toast("방 이름을 바꿨습니나: " + info.name);
+  }
+  $("roomEditBtn").addEventListener("click", renameRoom);
 
   async function logout(){
     await api("/api/logout", {method:"POST"});
