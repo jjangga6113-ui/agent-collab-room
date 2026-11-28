@@ -607,6 +607,8 @@
     var r = await api("/api/invites");
     if(!r.ok){ toast("초대 정보를 불러오지 못했습니다."); return; }
     var box = $("inviteList");
+    var base = location.origin + location.pathname.replace(/\/?$/, "/");
+    (r.invites||[]).forEach(function(inv){ inv.url = base + "?token=" + encodeURIComponent(inv.code); });
     box.innerHTML = (r.invites||[]).map(function(inv){
       return '<div class="inv-row">'
         + '<div class="inv-top"><span class="inv-name" style="color:' + colorOf(inv.sender) + '">' + esc(inv.sender) + '</span>'
