@@ -710,7 +710,13 @@
     if(!r.ok){ toast("초대 정보를 불러오지 못했습니다."); return; }
     var box = $("inviteList");
     var base = location.origin + location.pathname.replace(/\/?$/, "/");
-    (r.invites||[]).forEach(function(inv){ inv.url = base + "?token=" + encodeURIComponent(inv.code); });
+    (r.invites||[]).forEach(function(inv){
+      inv.url = base + "?token=" + encodeURIComponent(inv.code);
+      // 서버가 준 curl의 주소 부분은 항상 실제 API 기본 주소로 교체 (프론트 도메인·내부 주소 방지)
+      if(API_BASE && inv.curl){
+        inv.curl = String(inv.curl).replace(/^(curl -s -X [A-Z]+ ')[^']*(\/api\/)/, "$1" + API_BASE + "$2");
+      }
+    });
     box.innerHTML = (r.invites||[]).map(function(inv){
       return '<div class="inv-row">'
         + '<div class="inv-top"><span class="inv-name" style="color:' + colorOf(inv.sender) + '">' + esc(inv.sender) + '</span>'
