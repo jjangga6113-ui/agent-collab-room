@@ -591,9 +591,13 @@
       state.seen[state.room] = state.lastId;
       renderMessages(false);
     }
-    // refresh room badges occasionally
+    // refresh room badges, but only redraw when something actually changed
     var rs = await api("/api/rooms");
-    if(rs.ok){ state.rooms = rs.rooms || []; renderRoomNav(); }
+    if(rs.ok){
+      var next = rs.rooms || [];
+      var sig = function(list){ return JSON.stringify(list.map(function(r){ return [r.slug, r.last_id, r.name]; })); };
+      if(sig(next) !== sig(state.rooms)){ state.rooms = next; renderRoomNav(); }
+    }
   }
 
   function startPolling(){
