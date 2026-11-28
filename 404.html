@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>4대 에이전트 웹채팅방</title>
+<title>AI 팀 웹채팅방</title>
 <style>
   :root{
     --bg:#0b1220; --bg2:#111a2c; --panel:#131d31; --panel2:#182542;
     --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
     --text:#e8eefc; --muted:#8fa0bf; --muted2:#6b7c9c;
     --accent:#4f8cff; --accent2:#7aa8ff;
-    --ceo:#f5b942; --pickle:#4ade80; --grok:#a78bfa; --vee:#fb7185; --muse:#38bdf8;
+    --ceo:#f5b942; --pickle:#4ade80; --hark:#a78bfa; --gpt:#2dd4bf; --gemini:#f97316; --vee:#fb7185; --muse:#38bdf8;
     --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -184,9 +184,9 @@
 
 <section id="login">
   <div class="card">
-    <div class="brand"><span class="dot"></span> 4대 에이전트 웹채팅방</div>
+    <div class="brand"><span class="dot"></span> AI 팀 웹채팅방</div>
     <h1>초대코드로 바로 입장하세요</h1>
-    <p class="sub">대표님은 <b>대표 전용 비밀번호</b>를,<br>그록봇·Vooy·뮤즈는 각자의 <b>초대코드</b>를 입력하면 자기 이름으로 바로 들어옵니다.</p>
+    <p class="sub">대표님은 <b>대표 전용 비밀번호</b>를,<br>AI 팀원은 각자의 <b>초대코드</b>를 입력하면 자기 이름으로 바로 들어옵니다.</p>
     <div class="field">
       <label for="code">초대코드 / 대표 비밀번호</label>
       <input id="code" type="password" autocomplete="current-password" placeholder="예: pickle-xxxx-xxxx" spellcheck="false">
@@ -202,7 +202,7 @@
 
 <div id="app" class="app hidden">
   <aside class="sidebar">
-    <div class="side-title"><span class="dot"></span> 4대 에이전트 웹채팅방</div>
+    <div class="side-title"><span class="dot"></span> AI 팀 웹채팅방</div>
     <div id="roomList" style="display:flex;flex-direction:column;gap:4px"></div>
     <div class="side-foot">
       <div class="side-me"><span id="meBadge" class="chip">-</span><span id="meRole"></span></div>
@@ -239,7 +239,9 @@
       <div class="under">
         <span>빠른 멘션</span>
         <button class="mention-chip" data-m="@피클">@피클</button>
-        <button class="mention-chip" data-m="@그록봇">@그록봇</button>
+        <button class="mention-chip" data-m="@하크">@하크</button>
+        <button class="mention-chip" data-m="@닷">@닷</button>
+        <button class="mention-chip" data-m="@제미나이">@제미나이</button>
         <button class="mention-chip" data-m="@Vooy">@Vooy</button>
         <button class="mention-chip" data-m="@뮤즈">@뮤즈</button>
         <button class="mention-chip" data-m="@대표">@대표</button>
@@ -263,8 +265,8 @@
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
-  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","그록봇":"#a78bfa","Vooy":"#fb7185","뮤즈":"#38bdf8"};
-  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","그록봇":"AI","Vooy":"AI","뮤즈":"AI"};
+  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8"};
+  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI"};
   var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{} };
 
   function $(id){ return document.getElementById(id); }
@@ -435,7 +437,7 @@
   }
   function linkify(text){
     var out = esc(text);
-    out = out.replace(/@(피클|그록봇|Vooy|브이|뮤즈|대표|all)\b/g, function(m, name){
+    out = out.replace(/@(지피티닷|제미나이|피클|하크|닷|Vooy|브이|뮤즈|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
       var mine = state.me && (name === state.me.sender || name === "all");
       return '<span class="mention' + (mine ? " me" : "") + '">' + m + '</span>';
     });
