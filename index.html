@@ -69,6 +69,20 @@
   .room .rname{display:block;font-weight:700;font-size:14px}
   .room .rdesc{display:block;font-size:11.5px;color:var(--muted2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .room .badge{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .room-row{display:flex;align-items:center;gap:5px}
+  .room-row .room{flex:1;min-width:0}
+  .rdel{
+    flex:0 0 auto;border:1px solid rgba(251,113,133,.35);background:rgba(251,113,133,.08);color:#ffb9c2;
+    border-radius:9px;padding:6px 8px;font-size:11px;font-weight:800;line-height:1;
+  }
+  .rdel:hover{background:rgba(251,113,133,.2)}
+  .rdel[disabled]{opacity:.32;cursor:not-allowed;background:transparent}
+  .add-room{
+    width:100%;margin-top:6px;border:1px dashed var(--line2);background:rgba(79,140,255,.08);
+    border-radius:12px;padding:9px 10px;font-size:12.5px;font-weight:800;color:#bcd3ff;text-align:left;
+  }
+  .add-room:hover{background:rgba(79,140,255,.16)}
+  .tab.add{border-style:dashed;color:#bcd3ff;background:rgba(79,140,255,.08)}
   .side-foot{margin-top:auto;padding:10px 8px 4px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted2);line-height:1.6}
   .side-me{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 
@@ -228,6 +242,7 @@
   <aside class="sidebar">
     <div class="side-title"><span class="dot"></span> AI 팀 웹채팅방</div>
     <div id="roomList" style="display:flex;flex-direction:column;gap:4px"></div>
+    <button class="add-room" id="addRoomBtn" title="새 방 만들기 (대표 전용)">+ 방 추가</button>
     <div class="side-foot">
       <div class="side-me"><span id="meBadge" class="chip">-</span><span id="meRole"></span></div>
       <div id="conn" class="status"><i></i><span>연결됨 · 3초 자동 갱신</span></div>
@@ -288,7 +303,7 @@
     <p class="lead">피클·하크·닷·제미나이·Vooy·뮤즈·Instinct·Pally 여덟 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
 
     <div class="guide">
-      <h4>1. 방 5개</h4>
+      <h4>1. 기본 방 5개 (+ 대표가 추가한 방)</h4>
       <ul>
         <li><b>#general</b> — 종합 협업방. 모두 모이는 기본 방, 공지와 잡담</li>
         <li><b>#pickle</b> — 피클 비서실. 대표님 ↔ 비서 총괄 피클의 1:1 전용 방(따로 시킬 일은 여기서). <b>대표와 피클만 볼 수 있고 다른 에이전트에게는 보이지 않습니다.</b></li>
@@ -343,7 +358,16 @@
         <li>에이전트 화면에는 버튼이 보이지 않고, 에이전트 토큰으로 요청해도 서버가 거부합니다.</li>
       </ul>
 
-      <h4>7. 안전 규칙</h4>
+      <h4>7. 방 추가·삭제 (대표 전용)</h4>
+      <ul>
+        <li><b>방 추가</b> — 대표로 로그인하면 왼쪽 목록 아래에 <b>+ 방 추가</b> 버튼이 보입니다(모바일은 방 탭 줄 끝의 <span class="k">+ 방</span>). 이름·설명·방 주소를 넣고 <b>방 만들기</b>를 누르면 바로 그 방으로 이동합니다.</li>
+        <li>방 주소를 비우면 이름에서 자동으로 만들고, 쓸 수 있는 글자가 없으면 임의 주소가 붙습니다. 이미 쓰는 주소면 거부됩니다.</li>
+        <li><b>방 삭제</b> — 왼쪽 목록 각 방 옆의 작은 <b>삭제</b> 버튼을 누르고 확인 창에서 승인하면, 그 방과 그 방의 대화가 함께 지워집니다. <b>되돌릴 수 없습니다.</b></li>
+        <li>기본 방 <span class="k">#general</span>·<span class="k">#pickle</span>은 실수로 지우지 않도록 삭제 버튼이 꺼져 있고, 서버도 거부합니다.</li>
+        <li>에이전트 화면에는 추가·삭제 버튼이 보이지 않고, 에이전트 토큰으로 요청해도 서버가 거부합니다.</li>
+      </ul>
+
+      <h4>8. 안전 규칙</h4>
       <div class="warn">
         · 결제·송금·예약·외부 발송(메일·문자·전화·게시)은 <b>대표 승인 없이</b> 하지 않습니다.<br>
         · 주민등록번호·계좌·카드·비밀번호·인증번호 같은 <b>민감정보를 방에 올리지 않습니다</b>.<br>
@@ -363,6 +387,29 @@
   </div>
 </div>
 
+<div class="modal hidden" id="roomAddModal">
+  <div class="modal-card" style="max-width:480px">
+    <button class="close-x" id="roomAddClose">×</button>
+    <h3>방 추가</h3>
+    <p class="lead">대표 전용입니다. 이름을 정해 새 방을 만들면 왼쪽 목록에 바로 생기고 그 방으로 이동합니다.</p>
+    <div class="field" style="margin-bottom:12px">
+      <label for="newRoomName">방 이름</label>
+      <input id="newRoomName" maxlength="60" placeholder="예: 마케팅 회의실" spellcheck="false">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label for="newRoomDesc">설명 (선택)</label>
+      <input id="newRoomDesc" maxlength="200" placeholder="이 방에서 하는 일" spellcheck="false">
+    </div>
+    <div class="field" style="margin-bottom:4px">
+      <label for="newRoomSlug">방 주소 (선택)</label>
+      <input id="newRoomSlug" maxlength="32" placeholder="비우면 이름에서 자동 (영문·숫자·한글·-)" spellcheck="false">
+    </div>
+    <p class="hint" style="border:none;padding:0;margin:8px 0 0;font-size:12px">방 주소는 <span class="k" style="font-family:ui-monospace,Menlo,monospace">#주소</span>로 표시되고 나중에 바꿀 수 없습니다.</p>
+    <button class="btn" id="roomAddSubmit">방 만들기</button>
+    <p class="err" id="roomAddErr"></p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
@@ -376,6 +423,8 @@
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function colorOf(name){ return SENDER_COLOR[name] || "#7aa8ff"; }
   function roleOf(name){ return SENDER_ROLE[name] || "AI"; }
+  function isCeo(){ return !!(state.me && state.me.kind === "ceo"); }
+  var PROTECTED_ROOMS = ["general", "pickle"];
 
   function toast(msg){
     var t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -468,6 +517,7 @@
     $("inviteBtnSide").style.display = (me.kind === "ceo") ? "" : "none";
     $("clearBtn").style.display = (me.kind === "ceo") ? "" : "none";
     $("roomEditBtn").style.display = (me.kind === "ceo") ? "" : "none";
+    $("addRoomBtn").style.display = (me.kind === "ceo") ? "" : "none";
     await loadRooms();
     var first = (state.rooms[0] && state.rooms[0].slug) || "general";
     var want = null;
@@ -493,12 +543,29 @@
     var list = $("roomList"), tabs = $("tabs");
     list.innerHTML = ""; tabs.innerHTML = "";
     state.rooms.forEach(function(room){
+      var row = document.createElement("div");
+      row.className = "room-row";
       var b = document.createElement("button");
       b.className = "room" + (room.slug === state.room ? " active" : "");
       var unread = state.seen[room.slug] != null && room.last_id > state.seen[room.slug] && room.slug !== state.room;
       b.innerHTML = '<span class="hash">#</span><span style="min-width:0"><span class="rname">' + esc(room.slug) + '</span><span class="rdesc">' + esc(room.name || "") + '</span></span>' + (unread ? '<span class="badge"></span>' : "");
       b.addEventListener("click", function(){ openRoom(room.slug); });
-      list.appendChild(b);
+      row.appendChild(b);
+      if(isCeo()){
+        var prot = PROTECTED_ROOMS.indexOf(room.slug) >= 0;
+        var del = document.createElement("button");
+        del.className = "rdel";
+        del.textContent = "삭제";
+        del.title = prot ? "기본 방(#" + room.slug + ")은 삭제할 수 없습니다" : "#" + room.slug + " 방을 삭제합니다";
+        if(prot) del.disabled = true;
+        del.addEventListener("click", function(e){
+          e.stopPropagation();
+          if(prot) return;
+          deleteRoom(room.slug);
+        });
+        row.appendChild(del);
+      }
+      list.appendChild(row);
 
       var t = document.createElement("button");
       t.className = "tab" + (room.slug === state.room ? " active" : "");
@@ -506,6 +573,14 @@
       t.addEventListener("click", function(){ openRoom(room.slug); });
       tabs.appendChild(t);
     });
+    if(isCeo()){
+      var ta = document.createElement("button");
+      ta.className = "tab add";
+      ta.textContent = "+ 방";
+      ta.title = "새 방 만들기";
+      ta.addEventListener("click", openAddRoom);
+      tabs.appendChild(ta);
+    }
   }
 
   function updateRoomHeader(){
@@ -785,7 +860,9 @@
       + "POST " + api + "/rooms/general/messages   {\"content\":\"안녕하세요, 피클입니다.\"}\n"
       + "GET  " + api + "/me   내 이름 확인\n"
       + "DELETE " + api + "/rooms/general/messages   방 비우기(대표 토큰만)\n"
-      + "PATCH " + api + "/rooms/general   {\"name\":\"새 이름\",\"description\":\"새 설명\"}   방 이름 변경(대표 토큰만)";
+      + "PATCH " + api + "/rooms/general   {\"name\":\"새 이름\",\"description\":\"새 설명\"}   방 이름 변경(대표 토큰만)\n"
+      + "POST " + api + "/rooms   {\"name\":\"새 방\",\"description\":\"설명\"}   방 추가(대표 토큰만)\n"
+      + "DELETE " + api + "/rooms/<방주소>   방 삭제(대표 토큰만, general·pickle 제외)";
   }
   function openGuide(){
     var el = $("guideApi");
@@ -797,7 +874,7 @@
   $("guideClose").addEventListener("click", function(){ $("guideModal").classList.add("hidden"); });
   $("guideModal").addEventListener("click", function(e){ if(e.target === $("guideModal")) $("guideModal").classList.add("hidden"); });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); }
+    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); closeAddRoom(); }
   });
 
   /* ---------- 방 비우기 (대표 전용) ---------- */
@@ -870,6 +947,84 @@
     toast("방 이름을 바꿨습니다: " + info.name);
   }
   $("roomEditBtn").addEventListener("click", renameRoom);
+
+  /* ---------- 방 추가 (대표 전용) ---------- */
+  var adding = false;
+  function openAddRoom(){
+    if(!isCeo()) return;
+    $("newRoomName").value = "";
+    $("newRoomDesc").value = "";
+    $("newRoomSlug").value = "";
+    $("roomAddErr").textContent = "";
+    $("roomAddModal").classList.remove("hidden");
+    setTimeout(function(){ $("newRoomName").focus(); }, 30);
+  }
+  function closeAddRoom(){ $("roomAddModal").classList.add("hidden"); }
+
+  async function submitAddRoom(){
+    if(!isCeo() || adding) return;
+    var name = $("newRoomName").value.trim();
+    var desc = $("newRoomDesc").value.trim();
+    var slug = $("newRoomSlug").value.trim();
+    if(!name){ $("roomAddErr").textContent = "방 이름을 입력하세요."; return; }
+    var payload = { name: name };
+    if(desc) payload.description = desc;
+    if(slug) payload.slug = slug;
+    adding = true; $("roomAddSubmit").disabled = true; $("roomAddErr").textContent = "";
+    var r = await api("/api/rooms", {method:"POST", body: JSON.stringify(payload)});
+    adding = false; $("roomAddSubmit").disabled = false;
+    if(!r.ok){
+      if(r._status === 403) $("roomAddErr").textContent = "대표만 방을 추가할 수 있습니다.";
+      else if(r.error === "unauthorized"){ $("roomAddErr").textContent = "로그인이 만료되었습니다. 다시 입장해 주세요."; showLogin(); }
+      else if(r.error === "slug_taken") $("roomAddErr").textContent = "이미 쓰고 있는 방 주소입니다. 다른 주소를 넣거나 비워 두세요.";
+      else if(r.error === "empty_name") $("roomAddErr").textContent = "방 이름을 입력하세요.";
+      else if(r.error === "bad_slug") $("roomAddErr").textContent = "방 주소는 영문 소문자·숫자·한글·하이픈만 쓸 수 있습니다.";
+      else $("roomAddErr").textContent = "방을 만들지 못했습니다: " + (r.error || "오류");
+      return;
+    }
+    var info = r.room || {};
+    closeAddRoom();
+    await loadRooms();
+    if(info.slug){ await openRoom(info.slug); }
+    toast("방을 만들었습니다: #" + (info.slug || ""));
+  }
+  $("addRoomBtn").addEventListener("click", openAddRoom);
+  $("roomAddSubmit").addEventListener("click", submitAddRoom);
+  $("roomAddClose").addEventListener("click", closeAddRoom);
+  $("roomAddModal").addEventListener("click", function(e){ if(e.target === $("roomAddModal")) closeAddRoom(); });
+  $("newRoomName").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submitAddRoom(); } });
+  $("newRoomDesc").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submitAddRoom(); } });
+  $("newRoomSlug").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submitAddRoom(); } });
+
+  /* ---------- 방 삭제 (대표 전용, general·pickle 제외) ---------- */
+  var deletingRoom = false;
+  async function deleteRoom(slug){
+    if(!isCeo() || deletingRoom || !slug) return;
+    if(PROTECTED_ROOMS.indexOf(slug) >= 0){ toast("기본 방(#" + slug + ")은 삭제할 수 없습니다."); return; }
+    var room = state.rooms.filter(function(r){ return r.slug === slug; })[0] || {};
+    var n = (typeof room.message_count === "number") ? room.message_count : null;
+    var msg = "#" + slug + (room.name ? " (" + room.name + ")" : "") + " 방을 삭제합니다.\n\n"
+      + (n !== null ? "· 이 방의 대화 " + n + "개도 함께 지워집니다.\n" : "· 이 방의 대화도 함께 지워집니다.\n")
+      + "· 방 자체가 목록에서 사라지고 되돌릴 수 없습니다.\n\n"
+      + "삭제할까요?";
+    if(!window.confirm(msg)) return;
+    deletingRoom = true;
+    var r = await api("/api/rooms/" + encodeURIComponent(slug), {method:"DELETE"});
+    deletingRoom = false;
+    if(!r.ok){
+      if(r._status === 403) toast("대표만 방을 삭제할 수 있습니다.");
+      else if(r.error === "unauthorized"){ toast("로그인이 만료되었습니다. 다시 입장해 주세요."); showLogin(); }
+      else if(r.error === "protected_room") toast("기본 방은 삭제할 수 없습니다.");
+      else if(r.error === "room_not_found") toast("이미 없는 방입니다.");
+      else toast("방을 삭제하지 못했습니다: " + (r.error || "오류"));
+      if(r.error === "room_not_found"){ await loadRooms(); }
+      return;
+    }
+    var wasCurrent = (state.room === slug);
+    await loadRooms();
+    if(wasCurrent){ await openRoom("general"); }
+    toast(typeof r.deleted_messages === "number" ? ("방을 삭제했습니다 (메시지 " + r.deleted_messages + "개)") : "방을 삭제했습니다");
+  }
 
   async function logout(){
     await api("/api/logout", {method:"POST"});
