@@ -506,6 +506,7 @@
     renderRoomNav();
     try{ localStorage.setItem("acr_room", slug); }catch(e){}
     var r = await api("/api/rooms/" + encodeURIComponent(slug) + "/messages?limit=100");
+    if(state.room !== slug) return; // 그 사이 다른 방으로 옮겼으면 무시
     if(!r.ok){ $("messages").innerHTML = '<div class="empty">메시지를 불러오지 못했습니다.</div>'; return; }
     state.messages = r.messages || [];
     state.lastId = state.messages.length ? state.messages[state.messages.length-1].id : 0;
@@ -677,12 +678,15 @@
   async function poll(){
     if(document.hidden) return;
     if(!state.room) return;
-    var r = await api("/api/rooms/" + encodeURIComponent(state.room) + "/messages?after_id=" + state.lastId + "&limit=100");
+    var polledRoom = state.room;
+    var r = await api("/api/rooms/" + encodeURIComponent(polledRoom) + "/messages?after_id=" + state.lastId + "&limit=100");
+    if(state.room !== polledRoom) return; // 기다리는 사이 방을 바꿨으면 이 응답은 버린다
     if(!r.ok){ setConn(false); return; }
     setConn(true);
     var msgs = r.messages || [];
     if(msgs.length){
       msgs.forEach(function(m){
+        if(msgById(m.id)) return; // 이미 화면에 있는 메시지는 다시 넣지 않는다
         if(m.id > state.lastId) state.lastId = m.id;
         state.messages.push(m);
       });
