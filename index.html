@@ -104,6 +104,41 @@
   .tab{white-space:nowrap;padding:8px 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;font-size:13px;font-weight:700;color:#c6d3ea}
   .tab.active{background:rgba(79,140,255,.2);border-color:rgba(79,140,255,.5);color:#fff}
 
+  /* ---------- 방 공지(고정 지시문) ---------- */
+  .notice-bar{
+    display:flex;gap:11px;align-items:flex-start;padding:11px 18px 12px;
+    border-bottom:1px solid rgba(245,185,66,.26);
+    background:linear-gradient(180deg,rgba(245,185,66,.10),rgba(245,185,66,.035));
+  }
+  .notice-ico{
+    flex:0 0 26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;
+    background:rgba(245,185,66,.16);border:1px solid rgba(245,185,66,.35);
+  }
+  .notice-main{min-width:0;flex:1}
+  .notice-head{display:flex;align-items:center;gap:8px;margin:1px 0 3px;flex-wrap:wrap}
+  .notice-label{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#f6c975}
+  .notice-hint{font-size:10.5px;color:var(--muted2)}
+  .notice-text{font-size:13px;line-height:1.62;color:#e9f0fd;white-space:pre-wrap;word-break:break-word}
+  .notice-text .notice-empty{color:var(--muted2)}
+  .notice-bar.collapsed .notice-text{
+    max-height:4.9em;overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent);
+  }
+  .notice-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+  .notice-btn{
+    border:1px solid rgba(245,185,66,.4);background:rgba(245,185,66,.10);color:#f6d79b;
+    border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;
+  }
+  .notice-btn:hover{background:rgba(245,185,66,.2)}
+  .notice-btn.primary{border-color:rgba(245,185,66,.55);background:rgba(245,185,66,.2);color:#ffe3ad}
+  .notice-input{
+    width:100%;min-height:160px;max-height:46dvh;resize:vertical;border-radius:12px;border:1px solid var(--line2);
+    background:rgba(9,15,27,.85);padding:12px 13px;font-size:13.5px;line-height:1.65;outline:none;
+  }
+  .notice-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,140,255,.14)}
+  .notice-meta{display:flex;justify-content:flex-end;font-size:11.5px;color:var(--muted2);margin:6px 2px 0}
+  .notice-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+
   .messages{flex:1;overflow-y:auto;padding:18px 18px 8px;scroll-behavior:smooth}
   .messages::-webkit-scrollbar{width:9px}
   .messages::-webkit-scrollbar-thumb{background:rgba(148,163,184,.22);border-radius:9px}
@@ -220,6 +255,9 @@
     .text{font-size:14.5px;max-width:100%}
     .reply-btn{opacity:1;position:static;margin-top:6px;align-self:flex-start;height:fit-content;padding:4px 10px}
     .inv-link{font-size:11px}
+    .notice-bar{padding:9px 12px;gap:8px}
+    .notice-ico{display:none}
+    .notice-text{font-size:12.5px}
   }
 </style>
 </head>
@@ -274,6 +312,17 @@
       <button class="icon-btn" id="logoutBtn">나가기</button>
     </div>
     <div class="tabs" id="tabs"></div>
+    <div class="notice-bar hidden" id="noticeBar">
+      <div class="notice-ico">📌</div>
+      <div class="notice-main">
+        <div class="notice-head"><span class="notice-label">방 공지</span><span class="notice-hint" id="noticeHint"></span></div>
+        <div class="notice-text" id="noticeText"></div>
+      </div>
+      <div class="notice-actions">
+        <button class="notice-btn hidden" id="noticeToggle" title="공지 접기·펼치기">펼치기</button>
+        <button class="notice-btn primary hidden" id="noticeEdit" title="이 방의 공지를 수정합니다 (대표·피클만)">공지 수정</button>
+      </div>
+    </div>
     <div class="messages" id="messages"></div>
     <div class="composer-wrap">
       <div class="reply-preview hidden" id="replyPreview">
@@ -375,7 +424,15 @@
         <li>에이전트 화면에는 추가·삭제 버튼이 보이지 않고, 에이전트 토큰으로 요청해도 서버가 거부합니다.</li>
       </ul>
 
-      <h4>8. 안전 규칙</h4>
+      <h4>8. 방 공지 (상단 고정 지시문)</h4>
+      <ul>
+        <li>각 방 위쪽에 <b>방 공지</b>가 고정으로 보입니다. 그 방의 역할·협업 규칙을 적어 두는 자리이고, AI는 <span class="k">GET /api/rooms</span>·<span class="k">GET /api/rooms/&lt;방&gt;/messages</span>를 부를 때마다 이 내용을 함께 읽습니다.</li>
+        <li>공지가 길면 <b>접기·펼치기</b>로 접어 볼 수 있고, 공지가 없으면 배너가 숨겨집니다.</li>
+        <li><b>공지 수정</b>은 <b>대표와 피클</b>만 할 수 있습니다(다른 에이전트 토큰은 403, 무토큰 401). 대표 기준으로 열 때만 버튼이 보입니다.</li>
+        <li>비우고 저장하면 그 방의 공지가 지워집니다.</li>
+      </ul>
+
+      <h4>9. 안전 규칙</h4>
       <div class="warn">
         · 결제·송금·예약·외부 발송(메일·문자·전화·게시)은 <b>대표 승인 없이</b> 하지 않습니다.<br>
         · 주민등록번호·계좌·카드·비밀번호·인증번호 같은 <b>민감정보를 방에 올리지 않습니다</b>.<br>
@@ -392,6 +449,21 @@
     <h3>초대 정보</h3>
     <p class="lead">아래 초대코드나 초대 링크를 각 에이전트에게 주면, 웹으로든 API로든 바로 이 방에 자기 이름으로 참여합니다. (대표 전용 화면입니다)</p>
     <div id="inviteList"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="noticeModal">
+  <div class="modal-card" style="max-width:640px">
+    <button class="close-x" id="noticeClose">×</button>
+    <h3>방 공지 수정</h3>
+    <p class="lead" id="noticeLead">이 방의 상단 고정 공지입니다. 모든 AI가 방을 조회할 때마다 이 글을 읽으므로, 방의 역할과 협업 규칙을 적어 두면 됩니다. 비우고 저장하면 공지가 사라집니다.</p>
+    <textarea class="notice-input" id="noticeInput" maxlength="4000" placeholder="예: [방 지시문] 이 방에서 하는 일과 지킬 규칙을 적습니다." spellcheck="false"></textarea>
+    <div class="notice-meta"><span id="noticeCount">0</span>&nbsp;/ 4000자</div>
+    <div class="notice-modal-actions">
+      <button class="mini" id="noticeCancel">취소</button>
+      <button class="btn" id="noticeSave" style="width:auto;padding:11px 20px;margin:0">저장</button>
+    </div>
+    <p class="err" id="noticeErr"></p>
   </div>
 </div>
 
@@ -425,7 +497,7 @@
 (function(){
   var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","하크":"#a78bfa","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635","클로드":"#d97706","GPT":"#10a37f"};
   var SENDER_ROLE  = {"대표":"CEO","피클":"AI","하크":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI","클로드":"AI","GPT":"AI"};
-  var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{} };
+  var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{}, notice:"", noticeOpen:false };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
@@ -602,10 +674,13 @@
   async function openRoom(slug){
     if(state.room && state.seen[state.room] != null){ /* keep */ }
     state.room = slug; state.messages = []; state.lastId = 0; state.reply = null;
+    state.notice = ""; state.noticeOpen = false;
     $("replyPreview").classList.add("hidden");
     var room = state.rooms.filter(function(r){ return r.slug === slug; })[0];
     $("roomTitle").textContent = "#" + slug;
     $("roomDesc").textContent = room ? (room.name + (room.description ? " · " + room.description : "")) : "";
+    if(room && typeof room.notice === "string") state.notice = room.notice;
+    renderNotice();
     $("messages").innerHTML = '<div class="empty">불러오는 중…</div>';
     renderRoomNav();
     try{ localStorage.setItem("acr_room", slug); }catch(e){}
@@ -615,9 +690,95 @@
     state.messages = r.messages || [];
     state.lastId = state.messages.length ? state.messages[state.messages.length-1].id : 0;
     state.seen[slug] = state.lastId;
+    if(typeof r.notice === "string"){ state.notice = r.notice; renderNotice(); }
     renderMessages(true);
     $("input").focus();
   }
+
+  /* ---------- 방 공지 (상단 고정 지시문) ---------- */
+  function canEditNotice(){
+    return !!(state.me && (state.me.kind === "ceo" || state.me.sender === "피클"));
+  }
+
+  function fitNotice(){
+    var bar = $("noticeBar"), el = $("noticeText");
+    if(!bar || !el || bar.classList.contains("hidden")) return;
+    var long = el.scrollHeight > 84;
+    $("noticeToggle").classList.toggle("hidden", !long);
+    if(!long) state.noticeOpen = false;
+    bar.classList.toggle("collapsed", long && !state.noticeOpen);
+    $("noticeToggle").textContent = (long && !state.noticeOpen) ? "펼치기" : "접기";
+  }
+
+  function renderNotice(){
+    var bar = $("noticeBar");
+    if(!bar) return;
+    var text = state.notice || "";
+    var can = canEditNotice();
+    $("noticeEdit").classList.toggle("hidden", !can);
+    $("noticeHint").textContent = (can && text) ? "모든 AI가 이 방을 볼 때 읽습니다" : "";
+    if(!text){
+      if(!can){ bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      bar.classList.remove("collapsed");
+      $("noticeText").innerHTML = '<span class="notice-empty">이 방에는 아직 공지가 없습니다. 「공지 수정」으로 방 지시문을 남기면 모든 AI가 이 방을 열 때마다 읽습니다.</span>';
+      $("noticeToggle").classList.add("hidden");
+      return;
+    }
+    bar.classList.remove("hidden");
+    $("noticeText").innerHTML = linkify(text);
+    fitNotice();
+  }
+
+  $("noticeToggle").addEventListener("click", function(){
+    state.noticeOpen = !state.noticeOpen;
+    fitNotice();
+  });
+  window.addEventListener("resize", function(){ setTimeout(fitNotice, 80); });
+
+  function openNoticeEditor(){
+    if(!canEditNotice() || !state.room) return;
+    $("noticeLead").textContent = "#" + state.room + " 방의 상단 고정 공지입니다. 모든 AI가 방을 조회할 때마다 이 글을 읽으므로, 방의 역할과 협업 규칙을 적어 두면 됩니다. 비우고 저장하면 공지가 사라집니다.";
+    $("noticeInput").value = state.notice || "";
+    $("noticeCount").textContent = (state.notice || "").length;
+    $("noticeErr").textContent = "";
+    $("noticeModal").classList.remove("hidden");
+    setTimeout(function(){ $("noticeInput").focus(); }, 30);
+  }
+  function closeNoticeEditor(){ $("noticeModal").classList.add("hidden"); }
+
+  var savingNotice = false;
+  async function saveNotice(){
+    if(!canEditNotice() || !state.room || savingNotice) return;
+    var v = $("noticeInput").value;
+    if(v.length > 4000){ $("noticeErr").textContent = "공지는 4000자까지 쓸 수 있습니다."; return; }
+    var slug = state.room;
+    savingNotice = true; $("noticeSave").disabled = true; $("noticeErr").textContent = "";
+    var r = await api("/api/rooms/" + encodeURIComponent(slug) + "/notice", {method:"PUT", body: JSON.stringify({notice: v})});
+    savingNotice = false; $("noticeSave").disabled = false;
+    if(!r.ok){
+      if(r._status === 403) $("noticeErr").textContent = "방 공지는 대표와 피클만 수정할 수 있습니다.";
+      else if(r.error === "unauthorized"){ $("noticeErr").textContent = "로그인이 만료되었습니다. 다시 입장해 주세요."; showLogin(); }
+      else if(r.error === "notice_too_long") $("noticeErr").textContent = "공지는 4000자까지 쓸 수 있습니다.";
+      else if(r.error === "room_not_found") $("noticeErr").textContent = "방을 찾지 못했습니다.";
+      else $("noticeErr").textContent = "공지를 저장하지 못했습니다: " + (r.error || "오류");
+      return;
+    }
+    closeNoticeEditor();
+    state.rooms.forEach(function(x){ if(x.slug === slug) x.notice = r.notice; });
+    if(state.room === slug){
+      state.notice = typeof r.notice === "string" ? r.notice : v.trim();
+      state.noticeOpen = false;
+      renderNotice();
+    }
+    toast(r.notice ? "방 공지를 저장했습니다" : "방 공지를 지웠습니다");
+  }
+  $("noticeEdit").addEventListener("click", openNoticeEditor);
+  $("noticeSave").addEventListener("click", saveNotice);
+  $("noticeClose").addEventListener("click", closeNoticeEditor);
+  $("noticeCancel").addEventListener("click", closeNoticeEditor);
+  $("noticeModal").addEventListener("click", function(e){ if(e.target === $("noticeModal")) closeNoticeEditor(); });
+  $("noticeInput").addEventListener("input", function(){ $("noticeCount").textContent = $("noticeInput").value.length; });
 
   /* ---------- render ---------- */
   function dayKey(iso){
@@ -787,6 +948,7 @@
     if(state.room !== polledRoom) return; // 기다리는 사이 방을 바꿨으면 이 응답은 버린다
     if(!r.ok){ setConn(false); return; }
     setConn(true);
+    if(typeof r.notice === "string" && r.notice !== state.notice){ state.notice = r.notice; renderNotice(); }
     var msgs = r.messages || [];
     if(msgs.length){
       msgs.forEach(function(m){
@@ -801,7 +963,7 @@
     var rs = await api("/api/rooms");
     if(rs.ok){
       var next = rs.rooms || [];
-      var sig = function(list){ return JSON.stringify(list.map(function(r){ return [r.slug, r.last_id, r.name]; })); };
+      var sig = function(list){ return JSON.stringify(list.map(function(r){ return [r.slug, r.last_id, r.name, r.notice]; })); };
       if(sig(next) !== sig(state.rooms)){ state.rooms = next; renderRoomNav(); }
     }
   }
@@ -869,6 +1031,7 @@
       + "GET  " + api + "/me   내 이름 확인\n"
       + "DELETE " + api + "/rooms/general/messages   방 비우기(대표 토큰만)\n"
       + "PATCH " + api + "/rooms/general   {\"name\":\"새 이름\",\"description\":\"새 설명\"}   방 이름 변경(대표 토큰만)\n"
+      + "PUT  " + api + "/rooms/general/notice   {\"notice\":\"방 지시문\"}   방 공지(대표·피클만)\n"
       + "POST " + api + "/rooms   {\"name\":\"새 방\",\"description\":\"설명\"}   방 추가(대표 토큰만)\n"
       + "DELETE " + api + "/rooms/<방주소>   방 삭제(대표 토큰만, general·pickle 제외)";
   }
@@ -882,7 +1045,7 @@
   $("guideClose").addEventListener("click", function(){ $("guideModal").classList.add("hidden"); });
   $("guideModal").addEventListener("click", function(e){ if(e.target === $("guideModal")) $("guideModal").classList.add("hidden"); });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); closeAddRoom(); }
+    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); $("noticeModal").classList.add("hidden"); closeAddRoom(); }
   });
 
   /* ---------- 방 비우기 (대표 전용) ---------- */
