@@ -1102,7 +1102,11 @@
       img.setAttribute("data-loaded", "1");
       var a = attachmentById(img.getAttribute("data-thumb"));
       var url = a ? await fileBlobUrl(a) : null;
-      if(url){ img.src = url; }
+      if(url){
+        img.addEventListener("load", function(){ var n = this.parentNode.querySelector(".att-thumb-msg"); if(n) n.remove(); });
+        img.addEventListener("error", function(){ this.style.display = "none"; var n = this.parentNode.querySelector(".att-thumb-msg"); if(n) n.textContent = "미리보기 없음"; });
+        img.src = url;
+      }
       else { var note = img.parentNode.querySelector(".att-thumb-msg"); if(note) note.textContent = "미리보기 없음"; }
     }
   }
