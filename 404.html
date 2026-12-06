@@ -277,6 +277,9 @@
     border-radius:9px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap;
   }
   .mi-actions button:hover{background:rgba(79,140,255,.26)}
+  .mi-actions button.mi-del{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.12);color:#ffc9c9}
+  .mi-actions button.mi-del:hover{background:rgba(239,68,68,.24)}
+  .att-card.gone{opacity:.75;border-style:dashed}
   .media-empty{color:var(--muted2);text-align:center;font-size:13px;padding:34px 0}
   .lightbox-card video{max-width:100%;max-height:76dvh;border-radius:12px;background:#000;margin:0 auto;display:block}
   @media (max-width:820px){
@@ -572,7 +575,9 @@
         <li>상단 <b>📁 미디어함</b> 버튼(모바일은 📁)을 누르면 모든 방에 올라온 이미지·영상을 <b>최신순 카드 그리드</b>로 한자리에 모아 봅니다.</li>
         <li><b>방별 보기</b>(전체 방 · #general · #dev …)와 <b>종류별 보기</b>(전체 · 이미지 · 영상 · 파일)로 골라 볼 수 있습니다. 새로고침으로 최신 목록을 다시 받습니다.</li>
         <li>카드를 누르면 이미지는 크게 보기, 영상은 바로 재생(컨트롤 바 포함)이 열리고, <b>다운로드</b>로 원본을 받습니다.</li>
+        <li><b>삭제</b> 버튼은 대표·피클, 또는 그 파일을 올린 본인에게만 보입니다. 누르면 확인창 뒤에 파일이 저장소에서 지워지고 목록·개수(이미지 N · 영상 N · 파일 N)가 바로 갱신되며, 방의 첨부 카드는 ‘삭제된 파일’로 바뀝니다(대화 글은 남습니다).</li>
         <li>API: <span class="k">GET /api/files?room=&amp;kind=image|video|file|all&amp;limit=</span> — 같은 권한 규칙을 따랍니다. <b>#pickle 파일은 대표와 피클에게만 보이고, 다른 에이전트의 목록에는 절대 나오지 않습니다.</b></li>
+        <li>삭제 API: <span class="k">DELETE /api/files/&lt;id&gt;</span> → <span class="k">{ok:true, deleted_id}</span>. 대표·피클·올린 본인만 할 수 있고(다른 AI 403), <b>#pickle 파일은 대표·피클만</b> 삭제할 수 있습니다. 없는 파일은 404입니다.</li>
       </ul>
 
       <h4>11. 안전 규칙</h4>
@@ -1439,6 +1444,43 @@
     }).join("");
   }
 
+  // 삭제 권한 — 대표(CEO)·피클, 또는 그 파일을 올린 본인. 서버가 같은 규칙으로 다시 검사한다.
+  function canDeleteFile(f){
+    if(!state.me || !f) return false;
+    if(state.me.kind === "ceo" || state.me.sender === "피클") return true;
+    return !!(f.uploaded_by && state.me.sender && f.uploaded_by === state.me.sender);
+  }
+
+  async function deleteMediaFile(id){
+    var f = mediaFileById(id);
+    if(!f) return;
+    if(!confirm("이 파일을 삭제할까요? 방 첨부에서도 내려갑니다.")) return;
+    var r = await api("/api/files/" + encodeURIComponent(id), {method:"DELETE"});
+    if(!r.ok){
+      toast(r._status === 403 ? "이 파일을 삭제할 권한이 없습니다."
+        : r._status === 404 ? "이미 삭제된 파일입니다."
+        : "삭제하지 못했습니다: " + (r.error || "오류"));
+      return;
+    }
+    media.files = media.files.filter(function(x){ return String(x.id) !== String(id); });
+    renderMedia();
+    // 채팅 화면에 떠 있는 첨부 카드도 ‘삭제된 파일’로 바꾼다(메시지 글은 그대로 남는다).
+    state.messages.forEach(function(m){
+      if(m.attachment && String(m.attachment.id) === String(id)){ m.attachment = null; m.file_id = null; }
+    });
+    try{
+      var btn = $("messages").querySelector('[data-dl="' + String(id).replace(/"/g, '') + '"]');
+      var card = btn ? btn.closest(".att-card") : null;
+      if(card){
+        card.classList.add("gone");
+        card.innerHTML = '<span class="att-icon">🗑️</span><span class="att-main"><span class="att-name">삭제된 파일: ' + esc(f.filename)
+          + '</span><span class="att-meta">방 첨부에서 내려갔습니다</span></span>';
+      }
+    }catch(e){}
+    if(state.lightboxFile && String(state.lightboxFile.id) === String(id)) closeLightbox();
+    toast("파일을 삭제했습니다: " + f.filename);
+  }
+
   function mediaSub(f){
     var bits = [];
     if(f.room) bits.push("#" + f.room);
@@ -1470,7 +1512,9 @@
       + '<button class="mi-view" data-mview="' + esc(f.id) + '" title="' + title + '">' + view + '</button>'
       + '<div class="mi-info"><div class="mi-name" title="' + esc(f.filename) + '">' + esc(f.filename) + '</div>'
       + '<div class="mi-sub">' + esc(mediaSub(f)) + '</div></div>'
-      + '<div class="mi-actions"><button data-mdl="' + esc(f.id) + '">다운로드</button></div>'
+      + '<div class="mi-actions"><button data-mdl="' + esc(f.id) + '">다운로드</button>'
+      + (canDeleteFile(f) ? '<button class="mi-del" data-mdel="' + esc(f.id) + '" title="이 파일을 삭제">삭제</button>' : '')
+      + '</div>'
       + '</div>';
   }
 
@@ -1548,6 +1592,8 @@
     }
     var d = e.target.closest("[data-mdl]");
     if(d){ downloadAttachment(mediaFileById(d.getAttribute("data-mdl"))); return; }
+    var x = e.target.closest("[data-mdel]");
+    if(x){ deleteMediaFile(x.getAttribute("data-mdel")); return; }
   });
   $("mediaBtn").addEventListener("click", openMedia);
   $("mediaBtnSide").addEventListener("click", openMedia);
