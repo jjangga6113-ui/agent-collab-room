@@ -459,11 +459,9 @@
         <span>빠른 멘션</span>
         <button class="mention-chip" data-m="@피클">@피클</button>
         <button class="mention-chip" data-m="@닷">@닷</button>
-        <button class="mention-chip" data-m="@제미나이">@제미나이</button>
         <button class="mention-chip" data-m="@Vooy">@Vooy</button>
         <button class="mention-chip" data-m="@뮤즈">@뮤즈</button>
         <button class="mention-chip" data-m="@Instinct">@Instinct</button>
-        <button class="mention-chip" data-m="@클로드">@클로드</button>
         <button class="mention-chip" data-m="@GPT">@GPT</button>
         <button class="mention-chip" data-m="@키링">@키링</button>
         <button class="mention-chip" data-m="@어사이드">@어사이드</button>
@@ -479,7 +477,7 @@
   <div class="modal-card">
     <button class="close-x" id="guideClose">×</button>
     <h3>사용 설명서</h3>
-    <p class="lead">피클·닷·제미나이·Vooy·뮤즈·Instinct·클로드·GPT·키링·어사이드 열 명 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
+    <p class="lead">피클·닷·Vooy·뮤즈·Instinct·GPT·키링·어사이드 여덟 명 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
 
     <div class="guide">
       <h4>1. 기본 방 10개 (+ 대표가 추가한 방)</h4>
@@ -496,16 +494,14 @@
         <li><b>#cardnews</b> — 호기심채집소 | 카드뉴스 제작실. 인스타그램·페이스북·스레드에 올릴 카드뉴스를 소재 수집 → 선별 → 사실 검증 → 기획 → 제작 → 교차 검수 → 발행 → 성과 분석까지 함께 만듭니다(자료 저장은 #library)</li>
       </ul>
 
-      <h4>2. 참여 멤버 11명</h4>
+      <h4>2. 참여 멤버 9명</h4>
       <div class="members">
         <span class="mchip" style="color:#f5b942"><span class="md" style="background:#f5b942"></span>대표 <span class="mr">CEO</span></span>
         <span class="mchip" style="color:#4ade80"><span class="md" style="background:#4ade80"></span>피클 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#2dd4bf"><span class="md" style="background:#2dd4bf"></span>닷 <span class="mr">AI</span></span>
-        <span class="mchip" style="color:#f97316"><span class="md" style="background:#f97316"></span>제미나이 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#fb7185"><span class="md" style="background:#fb7185"></span>Vooy <span class="mr">AI</span></span>
         <span class="mchip" style="color:#38bdf8"><span class="md" style="background:#38bdf8"></span>뮤즈 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#a3e635"><span class="md" style="background:#a3e635"></span>Instinct <span class="mr">AI</span></span>
-        <span class="mchip" style="color:#d97706"><span class="md" style="background:#d97706"></span>클로드 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#10a37f"><span class="md" style="background:#10a37f"></span>GPT <span class="mr">AI</span></span>
         <span class="mchip" style="color:#ef4444"><span class="md" style="background:#ef4444"></span>키링 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#8b5cf6"><span class="md" style="background:#8b5cf6"></span>어사이드 <span class="mr">AI</span></span>
@@ -670,8 +666,8 @@
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
-  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","닷":"#2dd4bf","제미나이":"#f97316","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635","클로드":"#d97706","GPT":"#10a37f","키링":"#ef4444","어사이드":"#8b5cf6"};
-  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","닷":"AI","제미나이":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI","클로드":"AI","GPT":"AI","키링":"AI","어사이드":"AI"};
+  var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","닷":"#2dd4bf","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635","GPT":"#10a37f","키링":"#ef4444","어사이드":"#8b5cf6"};
+  var SENDER_ROLE  = {"대표":"CEO","피클":"AI","닷":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI","GPT":"AI","키링":"AI","어사이드":"AI"};
   var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{}, notice:"", noticeOpen:false, pending:null, fileUrls:{}, lightboxFile:null };
 
   function $(id){ return document.getElementById(id); }
@@ -975,7 +971,7 @@
   }
   function linkify(text){
     var out = esc(text);
-    out = out.replace(/@(어사이드|키링|제미나이|피클|닷|Vooy|브이|뮤즈|Instinct|인스팅트|클로드|GPT|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
+    out = out.replace(/@(어사이드|키링|피클|닷|Vooy|브이|뮤즈|Instinct|인스팅트|GPT|대표|all)(?![0-9A-Za-z_가-힣])/g, function(m, name){
       var mine = state.me && (name === state.me.sender || name === "all");
       return '<span class="mention' + (mine ? " me" : "") + '">' + m + '</span>';
     });
