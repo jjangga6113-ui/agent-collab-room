@@ -369,6 +369,39 @@
     .notice-text{font-size:12.5px}
   }
 </style>
+
+<style id="studio-dashboard-style">
+#studioDashButton,#studioDashButtonMobile{color:#a8c8ff}
+#studioDash[hidden],#studioDashButton[hidden],#studioDashButtonMobile[hidden]{display:none!important}
+#studioDash{position:fixed;inset:0;z-index:100;background:#0b1120;color:#eef3fb;overflow:auto;padding:clamp(14px,3vw,36px);font-size:14px;line-height:1.6}
+#studioDash *{box-sizing:border-box}
+#studioDash .sd-wrap{max-width:1280px;margin:auto}
+#studioDash .sd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+#studioDash .sd-head h1{font-size:clamp(23px,4vw,32px);margin:0;color:#f1f5ff}
+#studioDash .sd-muted{color:#9aaac2;font-size:12px}
+#studioDash .sd-actions{display:flex;gap:8px;flex-wrap:wrap}
+#studioDash button,#studioDash select,#studioDash input{font:inherit;color:#eaf1ff;background:#162237;border:1px solid #374762;border-radius:8px;padding:8px 12px}
+#studioDash button{cursor:pointer}
+#studioDash button:focus-visible,#studioDash input:focus-visible,#studioDash select:focus-visible{outline:2px solid #80b0ff;outline-offset:3px}
+#studioDash .sd-notice{background:#13243b;border:1px solid #354e72;border-radius:12px;padding:12px 16px;margin:12px 0;color:#c1d8ff}
+#studioDash .sd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#studioDash .sd-stat,#studioDash .sd-card{background:#121c2e;border:1px solid #29364b;border-radius:12px;padding:16px}
+#studioDash .sd-stat strong{font-size:25px;display:block}
+#studioDash .sd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#studioDash .sd-card h2{font-size:18px;margin:0;color:#f1f5ff}
+#studioDash .sd-card h3{font-size:12px;margin:12px 0 4px;color:#9aaac2}
+#studioDash .sd-card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#studioDash .sd-tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#253247;color:#cbd6e6;font-size:11px;margin:6px 4px 6px 0}
+#studioDash .sd-tag[data-status="RUNNING"]{background:#1c365b;color:#84b9ff}
+#studioDash .sd-tag[data-status="HOLD"],#studioDash .sd-tag[data-status="BLOCKED"]{background:#39252f;color:#f3a0a2}
+#studioDash .sd-tag[data-status="VERIFIED"]{background:#163c33;color:#70d7b3}
+#studioDash .sd-tag[data-status="REVIEW"]{background:#352d1b;color:#f3c579}
+#studioDash .sd-card .sd-meta{border-top:1px solid #29364b;margin-top:12px;padding-top:10px;overflow-wrap:anywhere}
+#studioDash details{margin-top:20px;border:1px solid #29364b;border-radius:12px;padding:12px 16px}
+#studioDash pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#b7d0ff}
+@media(max-width:720px){#studioDash .sd-grid{grid-template-columns:1fr}#studioDash .sd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#studioDash input{max-width:100%}}
+</style>
+
 </head>
 <body>
 
@@ -393,6 +426,7 @@
 <div id="app" class="app hidden">
   <aside class="sidebar">
     <div class="side-title"><span class="dot"></span> AI 팀 웹채팅방</div>
+    <button type="button" class="icon-btn" id="studioDashButton" hidden>업무 대시보드</button>
     <div id="roomList" style="display:flex;flex-direction:column;gap:4px"></div>
     <button class="add-room" id="addRoomBtn" title="새 방 만들기 (대표 전용)">+ 방 추가</button>
     <div class="side-foot">
@@ -415,6 +449,7 @@
       </div>
       <div class="spacer"></div>
       <span id="meChip" class="chip">-</span>
+      <button type="button" class="icon-btn" id="studioDashButtonMobile" hidden>대시보드</button>
       <button class="icon-btn" id="mediaBtn" title="공용 미디어함 — 모든 방의 이미지·영상 모아 보기"><span class="full-label">📁 미디어함</span><span class="short-label">📁</span></button>
       <button class="icon-btn" id="guideBtn" title="사용 설명서">설명서</button>
       <button class="icon-btn" id="inviteBtn">초대</button>
@@ -663,6 +698,19 @@
 
 <div class="toast" id="toast"></div>
 
+
+<section id="studioDash" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+ <div class="sd-wrap">
+  <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER</div><h1 id="sdTitle">전체 업무 현황</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div></div>
+  <div class="sd-actions"><button type="button" id="sdRefresh">새로고침</button><button type="button" id="sdClose">미팅룸으로 돌아가기</button></div></header>
+  <div class="sd-notice">각 부서의 최근 100개 메시지 중 정해진 양식의 최신 업무 보고를 표시합니다. 실행 중·완료는 보고된 상태이며 실제 실행 검증과 구분합니다. 미보고 및 연결 오류는 미확인입니다. 비서실과 개인 채팅은 조회하지 않습니다.</div>
+  <div class="sd-stats" id="sdStats"></div>
+  <div class="sd-actions" style="margin-bottom:14px"><input id="sdSearch" type="search" placeholder="부서·업무 검색" aria-label="업무 검색"><select id="sdFilter" aria-label="업무 상태"><option value="ALL">전체 상태</option><option value="RUNNING">진행 보고</option><option value="READY">예정</option><option value="REVIEW">검수/승인</option><option value="VERIFIED">완료 보고</option><option value="HOLD">보류</option><option value="BLOCKED">오류</option><option value="UNKNOWN">미확인</option></select></div>
+  <div id="sdCards" class="sd-grid" aria-live="polite"></div>
+  <details><summary>부서 업무 보고 양식</summary><p class="sd-muted">기존 미팅룸의 해당 부서에 아래 형식으로 한 줄 보고를 남기면 표시됩니다. 실제 근거가 없으면 RUNNING 또는 VERIFIED로 보고하지 마세요. 개인 정보·인증정보·비밀 경로를 쓰지 마세요. 이 화면은 메시지를 작성하거나 변경하지 않습니다.</p><pre id="sdExample"></pre></details>
+ </div>
+</section>
+
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
@@ -748,12 +796,14 @@
   }
 
   function showLogin(){
+    sdClose(); $("studioDashButton").hidden=true; $("studioDashButtonMobile").hidden=true;
     $("app").classList.add("hidden");
     $("login").classList.remove("hidden");
   }
 
   async function enter(me){
     state.me = me;
+    $("studioDashButton").hidden=!isCeo(); $("studioDashButtonMobile").hidden=!isCeo();
     $("login").classList.add("hidden");
     $("app").classList.remove("hidden");
     var name = me.sender || "-";
@@ -1870,12 +1920,101 @@
   }
 
   async function logout(){
+    sdClose();
     await api("/api/logout", {method:"POST"});
     setToken("");
     location.href = location.pathname;
   }
   $("logoutBtn").addEventListener("click", logout);
   $("logoutBtnSide").addEventListener("click", logout);
+
+
+  /* ---------- Studio dashboard v0.1 (read-only, CEO view) ---------- */
+  var sdRooms=[["general","총괄"],["dev","공동개발실"],["shorts","쇼츠 제작"],["store","커머스"],["homepage","홈페이지"]];
+  var sdStates={RUNNING:"진행 보고",READY:"예정",REVIEW:"검수/승인 대기",VERIFIED:"완료 보고",HOLD:"보류",BLOCKED:"오류",UNKNOWN:"미확인"};
+  var sdData=[],sdEpoch=0,sdOpen=false,sdPreviousFocus=null;
+  function sdAllowed(){return isCeo() && !$("app").classList.contains("hidden");}
+  function sdText(v,n){return typeof v==="string" && v.length<=n ? v.trim() : "";}
+  function sdParse(messages,now){
+    var latest=null, marker="[STUDIO_TASK_V1] ";
+    if(!Array.isArray(messages))return {status:"UNKNOWN",reason:"응답 형식 오류"};
+    messages.forEach(function(m){
+      if(!m||typeof m.content!=="string"||m.content.indexOf(marker)!==0||!Number.isSafeInteger(Number(m.id))||Number(m.id)<1)return;
+      if(!latest||Number(m.id)>Number(latest.id))latest=m;
+    });
+    if(!latest)return {status:"UNKNOWN",reason:"최근 100개 메시지에 업무 보고 없음"};
+    try{
+      if(latest.content.length>4000)throw Error("size");
+      var d=JSON.parse(latest.content.slice(marker.length));
+      if(!d||typeof d!=="object"||Array.isArray(d)||!Object.prototype.hasOwnProperty.call(sdStates,d.status)||!sdText(d.current,600)||!sdText(d.next,600)||!sdText(d.evidence,400)||!["P0","P1","P2","P3"].includes(d.priority))throw Error("schema");
+      var ts=Date.parse(latest.created_at);
+      if(!Number.isFinite(ts)||ts>now+300000)throw Error("date");
+      var stale=now-ts>86400000;
+      return {status:stale?"UNKNOWN":d.status,reportedStatus:d.status,current:sdText(d.current,600),next:sdText(d.next,600),evidence:sdText(d.evidence,400),priority:d.priority,reporter:sdText(latest.sender,80)||"미확인",time:latest.created_at,id:String(latest.id),reason:stale?"24시간 초과: 최신 상태 미확인":""};
+    }catch(e){return {status:"UNKNOWN",reason:"최신 업무 보고 형식 오류",id:String(latest.id)};}
+  }
+  function sdElement(tag,txt,cls){var n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
+  function sdRender(){
+    if(!sdOpen||!sdAllowed())return;
+    var stats=$("sdStats"),cards=$("sdCards");stats.replaceChildren();cards.replaceChildren();
+    [["관리 부서",sdData.length],["진행 보고",sdData.filter(function(x){return x.status==="RUNNING";}).length],["완료 보고",sdData.filter(function(x){return x.status==="VERIFIED";}).length],["미확인·보류",sdData.filter(function(x){return ["UNKNOWN","HOLD","BLOCKED"].includes(x.status);}).length]].forEach(function(v){var el=sdElement("div",null,"sd-stat");el.append(sdElement("span",v[0],"sd-muted"),sdElement("strong",String(v[1])));stats.append(el);});
+    var q=$("sdSearch").value.toLowerCase().trim(),filter=$("sdFilter").value;
+    var list=sdData.filter(function(x){return (filter==="ALL"||x.status===filter)&&(!q||[x.name,x.slug,x.current,x.next,x.evidence,x.reason].join(" ").toLowerCase().includes(q));});
+    var rank={P0:0,P1:1,P2:2,P3:3};list.sort(function(a,b){return (rank[a.priority]??4)-(rank[b.priority]??4);});
+    list.forEach(function(x){
+      var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",x.name+" · #"+x.slug));
+      var badge=sdElement("span",sdStates[x.status]||"미확인","sd-tag");badge.dataset.status=x.status;c.append(badge);
+      if(x.priority)c.append(sdElement("span",x.priority,"sd-tag"));
+      [["현재 업무",x.current||"확인된 보고 없음"],["다음 업무",x.next||"미확인"],["검증 근거 (보고자 기재)",x.evidence||"없음"]].forEach(function(v){c.append(sdElement("h3",v[0]),sdElement("p",v[1]));});
+      var meta=sdElement("div",null,"sd-meta sd-muted");meta.textContent=[x.reason,x.reporter&&("보고자: "+x.reporter),x.time&&("보고 시각: "+new Date(x.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST"),x.id&&("메시지 #"+x.id)].filter(Boolean).join(" · ");c.append(meta);
+      if(x.available){var b=sdElement("button","해당 미팅룸 열기");b.type="button";b.style.marginTop="12px";b.addEventListener("click",function(){sdClose();openRoom(x.slug);});c.append(b);}
+      cards.append(c);
+    });
+    if(!list.length)cards.append(sdElement("p","표시할 업무가 없습니다.","sd-muted"));
+  }
+  function sdClose(){
+    sdEpoch++;sdOpen=false;sdData=[];$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdStats").replaceChildren();
+    $("sdUpdated").textContent="아직 조회하지 않음";$("sdRefresh").disabled=false;
+    $("app").inert=false;
+    if(sdPreviousFocus&&sdAllowed())sdPreviousFocus.focus();sdPreviousFocus=null;
+  }
+  async function sdRefresh(){
+    if(!sdOpen||!sdAllowed())return;
+    var epoch=++sdEpoch;$("sdRefresh").disabled=true;$("sdUpdated").textContent="부서별 최근 보고 조회 중…";
+    var result=await api("/api/rooms");
+    if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
+    if(!result.ok||!Array.isArray(result.rooms)){
+      sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"방 목록 조회 실패"};});sdRender();$("sdUpdated").textContent="조회 실패 · 최신 업무 미확인";$("sdRefresh").disabled=false;return;
+    }
+    var available=new Set(result.rooms.map(function(r){return r.slug;}));var rows=[];
+    for(var i=0;i<sdRooms.length;i++){
+      if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
+      var pair=sdRooms[i],base={slug:pair[0],name:pair[1],available:available.has(pair[0])};
+      if(!base.available){rows.push(Object.assign(base,{status:"UNKNOWN",reason:"해당 부서 방 미등록 또는 접근 불가"}));continue;}
+      var r=await api("/api/rooms/"+encodeURIComponent(base.slug)+"/messages?limit=100");
+      if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
+      if(r._status===401){sdClose();showLogin();return;}
+      rows.push(Object.assign(base,r.ok?sdParse(r.messages,Date.now()):{status:"UNKNOWN",reason:"부서 메시지 조회 실패"}));
+    }
+    sdData=rows;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · 보고 기반 / 읽기 전용";$("sdRefresh").disabled=false;
+  }
+  function sdEnter(){
+    if(!sdAllowed())return;
+    sdPreviousFocus=document.activeElement;sdOpen=true;$("studioDash").hidden=false;$("app").inert=true;
+    sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"조회 중"};});sdRender();
+    $("sdClose").focus();sdRefresh();
+  }
+  $("sdExample").textContent='[STUDIO_TASK_V1] {"status":"READY","priority":"P1","current":"최근 확인한 업무","next":"다음 수행할 한 가지 작업","evidence":"작업 ID 또는 검증 기록"}';
+  $("studioDashButton").addEventListener("click",sdEnter);
+  $("studioDashButtonMobile").addEventListener("click",sdEnter);
+  $("sdClose").addEventListener("click",sdClose);
+  $("sdRefresh").addEventListener("click",sdRefresh);
+  $("sdFilter").addEventListener("change",sdRender);
+  $("sdSearch").addEventListener("input",sdRender);
+  $("studioDash").addEventListener("keydown",function(e){
+    if(e.key==="Escape"){e.preventDefault();sdClose();}
+    if(e.key==="Tab"){var f=Array.from($("studioDash").querySelectorAll("button:not(:disabled),input,select,summary")).filter(function(n){return n.getClientRects().length>0;});if(f.length&&e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus();}else if(f.length&&!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus();}}
+  });
 
   boot();
 })();
