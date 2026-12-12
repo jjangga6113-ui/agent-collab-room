@@ -712,6 +712,7 @@
   <details id="sdRoadmapPanel" open><summary>프로젝트 로드맵 · 예정 업무</summary><p class="sd-muted">7개 기존 사업 트랙의 보고 기반 다음 작업입니다. 장기 단계, 담당자, 마감일 및 실행 상태는 확인되지 않으면 추정하지 않습니다. 이 화면은 읽기 전용입니다.</p><div id="sdRoadmapCards" class="sd-grid"></div></details>
   <details open><summary>승인·오류·보류 관리</summary><p id="sdIssueSummary" class="sd-muted"></p><p class="sd-muted">최신 정형 업무 및 로드맵 보고를 표시합니다. 이 화면에서 승인하거나 오류를 해제하지 않습니다.</p><div id="sdIssueCards" class="sd-grid"></div></details>
   <details open><summary>AI 실행 근거 · 작업 상태</summary><p id="sdExecutionSummary" class="sd-muted"></p><p class="sd-muted">업무 계획 및 실행 보고를 분리합니다. 현재 연결은 기존 미팅룸의 실행 조회 영수증 수신 방식이며, 직접 MCP 실시간 조회가 아닙니다. 실행·완료·승인 여부는 독립 검증 전입니다.</p><div id="sdExecutionCards" class="sd-grid"></div></details>
+  <details><summary>실행 보고 가져오기 · 대표 승인 전송</summary><p class="sd-muted">실제 조회 결과를 붙여넣고 미리 확인한 뒤 기존 로그인으로 해당 부서 미팅룸에 전송합니다. 자동 전송·인증 변경 없음. 원문 메시지와 일치해야 전송 확인으로 표시합니다.</p><label for="sdReceiptInput">실행 보고 원문</label><textarea id="sdReceiptInput" rows="5" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="[STUDIO_EXECUTION_V1] ..."></textarea><div class="sd-actions"><button type="button" id="sdReceiptCheck">보고 검증 · 미리보기</button><button type="button" id="sdReceiptSend" disabled>확인한 보고 전송</button></div><pre id="sdReceiptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="sdReceiptNotice" aria-live="polite"></p></details>
   <details><summary>실행 조회 보고 양식</summary><p class="sd-muted">기존 부서 미팅룸에 실제 조회 도구 응답에서 확인된 값만 보고합니다. 예시는 형식 안내이며 실제 작업이 아닙니다. 시간이나 결과가 없으면 null, 조회 실패는 UNKNOWN 또는 NOT_FOUND. 비밀·개인정보·내부 경로 금지.</p><pre id="sdExecutionExample"></pre></details>
   <details><summary>프로젝트 로드맵 보고 양식</summary><p class="sd-muted">총괄방 기존 보고자용. 실제 근거를 갖춘 사업 보고만 기록하며 개인 정보는 포함하지 않습니다. 기한 미정은 null로 기재합니다.</p><pre id="sdRoadmapExample"></pre></details>
   <h2 style="font-size:19px;margin:24px 0 10px">부서별 정형 업무 보고</h2>
@@ -1938,7 +1939,7 @@
   $("logoutBtnSide").addEventListener("click", logout);
 
 
-  /* ---------- Studio dashboard v0.5 (read-only, CEO view) ---------- */
+  /* ---------- Studio dashboard v0.5.1 (CEO view, explicit receipt submission only) ---------- */
   var sdRooms=[["general","총괄"],["dev","공동개발실"],["shorts","쇼츠 제작"],["store","커머스"],["homepage","홈페이지"]];
   var sdStates={RUNNING:"진행 보고",READY:"예정",REVIEW:"검수/승인 대기",VERIFIED:"완료 보고",HOLD:"보류",BLOCKED:"오류",UNKNOWN:"미확인"};
   var sdData=[],sdTracks=[],sdPlans=Object.create(null),sdExec=[],sdEpoch=0,sdOpen=false,sdPreviousFocus=null,sdTimer=null;
@@ -2064,6 +2065,60 @@
     });
     return rows;
   }
+  function sdPrepareReceipt(raw,now){
+    if(typeof raw!=="string"||raw.length>6000||!raw.startsWith("[STUDIO_EXECUTION_V1] "))return null;
+    var d;try{d=JSON.parse(raw.slice("[STUDIO_EXECUTION_V1] ".length));}catch(e){return null;}
+    var keys=["department","source","job_id","title","status","observed_at","started_at","ended_at","result","evidence"];
+    if(!d||typeof d!=="object"||Array.isArray(d)||Object.keys(d).length!==keys.length||!keys.every(function(k){return Object.prototype.hasOwnProperty.call(d,k);}))return null;
+    var canonical="[STUDIO_EXECUTION_V1] "+JSON.stringify(Object.fromEntries(keys.map(function(k){return [k,d[k]];})));
+    var parsed=sdExecutionReceipts([{id:1,sender:"입력 미리보기",created_at:new Date(now).toISOString(),content:canonical}],d.department,now);
+    if(parsed.length!==1||!parsed[0].valid)return null;
+    return {slug:d.department,content:canonical,row:parsed[0]};
+  }
+  async function sdPostReceipt(prepared,call,allowed){
+    var url="/api/rooms/"+encodeURIComponent(prepared.slug)+"/messages";
+    if(!allowed())return {state:"STOP"};
+    var before=await call(url+"?limit=100");
+    if(!allowed())return {state:"STOP"};
+    if(!before.ok||!Array.isArray(before.messages))return {state:"PRECHECK_FAILED"};
+    if(before.messages.some(function(m){return m&&m.content===prepared.content;}))return {state:"DUPLICATE"};
+    var posted=await call(url,{method:"POST",body:JSON.stringify({content:prepared.content})});
+    if(!allowed())return {state:"UNCERTAIN"};
+    if(!posted.ok||!posted.message||!Number.isSafeInteger(Number(posted.message.id))||Number(posted.message.id)<1)return {state:"UNCERTAIN"};
+    var after=await call(url+"?limit=100");
+    if(!allowed())return {state:"UNCERTAIN"};
+    if(!after.ok||!Array.isArray(after.messages)||!after.messages.some(function(m){return m&&String(m.id)===String(posted.message.id)&&m.content===prepared.content;}))return {state:"UNCERTAIN"};
+    return {state:"READBACK_OK",id:String(posted.message.id)};
+  }
+  var sdReceiptDraft=null,sdReceiptBusy=false,sdReceiptSeq=0;
+  function sdReceiptReset(){
+    sdReceiptSeq++;sdReceiptDraft=null;sdReceiptBusy=false;
+    $("sdReceiptInput").value="";$("sdReceiptInput").disabled=false;
+    $("sdReceiptPreview").textContent="";$("sdReceiptNotice").textContent="";
+    $("sdReceiptCheck").disabled=false;$("sdReceiptSend").disabled=true;
+  }
+  function sdReceiptCheck(){
+    if(!sdOpen||!sdAllowed()||sdReceiptBusy)return;
+    sdReceiptDraft=sdPrepareReceipt($("sdReceiptInput").value.trim(),Date.now());
+    $("sdReceiptSend").disabled=!sdReceiptDraft;
+    $("sdReceiptPreview").textContent=sdReceiptDraft?("#"+sdReceiptDraft.slug+" 전송 예정 · "+sdReceiptDraft.row.label+" · 독립 검증 전\n"+sdReceiptDraft.content):"";
+    $("sdReceiptNotice").textContent=sdReceiptDraft?"내용과 대상 부서를 확인한 후 전송 버튼을 누르세요.":"실행 보고 형식이 올바르지 않습니다.";
+  }
+  async function sdReceiptSend(){
+    if(!sdOpen||!sdAllowed()||sdReceiptBusy||!sdReceiptDraft)return;
+    var current=sdPrepareReceipt($("sdReceiptInput").value.trim(),Date.now());
+    if(!current||current.content!==sdReceiptDraft.content){sdReceiptCheck();return;}
+    var seq=++sdReceiptSeq;
+    sdReceiptBusy=true;$("sdReceiptInput").disabled=true;$("sdReceiptCheck").disabled=true;$("sdReceiptSend").disabled=true;
+    $("sdReceiptNotice").textContent="중복 확인 및 기존 미팅룸 API 전송 중…";
+    var permitted=function(){return seq===sdReceiptSeq&&sdOpen&&sdAllowed();};
+    var outcome;try{outcome=await sdPostReceipt(current,api,permitted);}catch(e){outcome={state:"UNCERTAIN"};}
+    if(!permitted())return;
+    sdReceiptBusy=false;$("sdReceiptInput").disabled=false;$("sdReceiptCheck").disabled=false;sdReceiptDraft=null;
+    var labels={READBACK_OK:"전송 및 재조회 일치 · 메시지 #"+(outcome.id||""),DUPLICATE:"같은 보고가 최근 메시지에 이미 있습니다. 추가 전송하지 않았습니다.",PRECHECK_FAILED:"기존 보고 조회 실패 · 전송하지 않았습니다.",UNCERTAIN:"전송 여부 미확인 · 미팅룸 원문 확인 전 재전송하지 마세요.",STOP:"전송 중단"};
+    $("sdReceiptNotice").textContent=labels[outcome.state]||"전송 결과 미확인";
+    if(outcome.state==="READBACK_OK"||outcome.state==="DUPLICATE"){$("sdReceiptInput").value="";$("sdReceiptPreview").textContent="";sdRefresh();}
+  }
   function sdRenderExecution(){
     var root=$("sdExecutionCards");root.replaceChildren();
     var q=$("sdSearch").value.toLowerCase().trim(),rows=sdExec.filter(function(x){return !q||[x.title,x.slug,x.job_id,x.evidence,x.reportedBy].join(" ").toLowerCase().includes(q);});
@@ -2132,7 +2187,7 @@
     if(!list.length)cards.append(sdElement("p","표시할 업무가 없습니다.","sd-muted"));
   }
   function sdClose(){
-    sdEpoch++;sdOpen=false;sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
+    sdEpoch++;sdOpen=false;sdReceiptReset();sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
     $("sdUpdated").textContent="아직 조회하지 않음";$("sdRefresh").disabled=false;
     $("app").inert=false;
     if(sdPreviousFocus&&sdAllowed())sdPreviousFocus.focus();sdPreviousFocus=null;
@@ -2159,7 +2214,7 @@
       if(r.ok)exec=exec.concat(sdExecutionReceipts(r.messages,base.slug,Date.now()));
       rows.push(Object.assign(base,r.ok?sdParse(r.messages,Date.now()):{status:"UNKNOWN",reason:"부서 메시지 조회 실패"}));
     }
-    sdData=rows;sdTracks=tracks;sdPlans=plans;sdExec=exec;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · 보고 기반 / 읽기 전용";$("sdRefresh").disabled=false;
+    sdData=rows;sdTracks=tracks;sdPlans=plans;sdExec=exec;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · 보고 기반 / 자동 변경 없음";$("sdRefresh").disabled=false;
   }
   function sdEnter(){
     if(!sdAllowed())return;
@@ -2170,6 +2225,9 @@
   $("sdExample").textContent='[STUDIO_TASK_V1] {"status":"READY","priority":"P1","current":"최근 확인한 업무","next":"다음 수행할 한 가지 작업","evidence":"작업 ID 또는 검증 기록"}';
   $("sdRoadmapExample").textContent='[STUDIO_ROADMAP_V1] {"track":"①","goal":"장기 목표","stages":[{"id":"S1","title":"세부 작업","department":"shorts","status":"READY","due":null,"depends":[],"evidence":"계획 근거"}]}';
   $("sdExecutionExample").textContent='[STUDIO_EXECUTION_V1] {"department":"dev","source":"isolated_task_status","job_id":"EXAMPLE_ONLY","title":"조회한 작업명","status":"UNKNOWN","observed_at":"2026-01-01T00:00:00Z","started_at":null,"ended_at":null,"result":null,"evidence":"실제 도구 응답의 검증 가능한 참조"}';
+  $("sdReceiptCheck").addEventListener("click",sdReceiptCheck);
+  $("sdReceiptSend").addEventListener("click",sdReceiptSend);
+  $("sdReceiptInput").addEventListener("input",function(){sdReceiptDraft=null;$("sdReceiptSend").disabled=true;$("sdReceiptPreview").textContent="";});
   $("studioDashButton").addEventListener("click",sdEnter);
   $("studioDashButtonMobile").addEventListener("click",sdEnter);
   $("sdClose").addEventListener("click",sdClose);
@@ -2178,7 +2236,7 @@
   $("sdSearch").addEventListener("input",sdRender);
   $("studioDash").addEventListener("keydown",function(e){
     if(e.key==="Escape"){e.preventDefault();sdClose();}
-    if(e.key==="Tab"){var f=Array.from($("studioDash").querySelectorAll("button:not(:disabled),input,select,summary")).filter(function(n){return n.getClientRects().length>0;});if(f.length&&e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus();}else if(f.length&&!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus();}}
+    if(e.key==="Tab"){var f=Array.from($("studioDash").querySelectorAll("button:not(:disabled),input,textarea:not(:disabled),select,summary")).filter(function(n){return n.getClientRects().length>0;});if(f.length&&e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus();}else if(f.length&&!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus();}}
   });
 
   boot();
