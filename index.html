@@ -701,26 +701,27 @@
 
 <section id="studioDash" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
  <div class="sd-wrap">
-  <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER · v1.0 RC1</div><h1 id="sdTitle">전체 업무 현황</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div></div>
+  <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER · v1.0 RC2 · 방 기준</div><h1 id="sdTitle">전체 업무 현황</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div></div>
   <div class="sd-actions"><button type="button" id="sdRefresh">새로고침</button><button type="button" id="sdClose">미팅룸으로 돌아가기</button></div></header>
-  <div class="sd-notice">기존 총괄 보고서와 각 부서 최근 100개 메시지를 기본 조회합니다. 실행·완료 보고는 실제 검증과 구분합니다. 대표가 직접 확인한 실행 보고 전송 기능 외에는 변경하지 않습니다. 개인 업무·비서실 제외. 화면을 열어 둔 동안 2분마다 갱신합니다.</div>
+  <div class="sd-notice">6개 업무방의 최근 100개 메시지를 각각 조회합니다. general은 팀 전체 협업방이며 업무 트랙이나 사업 실적의 출처로 사용하지 않습니다. 실행·완료 보고는 실제 검증과 구분합니다. 대표가 직접 확인한 실행 보고 전송 기능 외에는 변경하지 않습니다. 개인 업무·비서실 제외. 화면을 열어 둔 동안 2분마다 갱신합니다.</div>
   <h2 style="font-size:19px">운영 준비 상태 · 실제 보고 수신 범위</h2><p class="sd-muted" id="sdReleaseNotice" role="status"></p><div class="sd-stats" id="sdReleaseCards"></div>
-  <nav class="sd-actions" aria-label="관제센터 바로가기"><button type="button" data-sd-jump="sdBusinessSection">사업 현황</button><button type="button" data-sd-jump="sdRoadmapPanel">로드맵</button><button type="button" data-sd-jump="sdDependencyPanel">병목</button><button type="button" data-sd-jump="sdKpiPanel">성과</button><button type="button" data-sd-jump="sdIssuePanel">승인·오류</button><button type="button" data-sd-jump="sdExecutionPanel">실행 상태</button><button type="button" data-sd-jump="sdHistoryPanel">업무 이력</button><button type="button" data-sd-jump="sdReceiptPanel">보고 전송</button><button type="button" data-sd-jump="sdDepartmentSection">부서 현황</button></nav>
+  <nav class="sd-actions" aria-label="관제센터 바로가기"><button type="button" data-sd-jump="sdBusinessSection">업무방 현황</button><button type="button" data-sd-jump="sdRoadmapPanel">로드맵</button><button type="button" data-sd-jump="sdDependencyPanel">병목</button><button type="button" data-sd-jump="sdKpiPanel">성과</button><button type="button" data-sd-jump="sdIssuePanel">승인·오류</button><button type="button" data-sd-jump="sdExecutionPanel">실행 상태</button><button type="button" data-sd-jump="sdHistoryPanel">업무 이력</button><button type="button" data-sd-jump="sdReceiptPanel">보고 전송</button><button type="button" data-sd-jump="sdDepartmentSection">부서 현황</button></nav>
   <div class="sd-stats" id="sdStats"></div>
   <div class="sd-actions" style="margin-bottom:14px"><input id="sdSearch" type="search" placeholder="부서·업무 검색" aria-label="업무 검색"><select id="sdFilter" aria-label="업무 상태"><option value="ALL">전체 상태</option><option value="RUNNING">진행 보고</option><option value="READY">예정</option><option value="REVIEW">검수/승인</option><option value="VERIFIED">완료 보고</option><option value="HOLD">보류</option><option value="BLOCKED">오류</option><option value="UNKNOWN">미확인</option></select></div>
-  <h2 id="sdBusinessSection" tabindex="-1" style="font-size:19px;margin:18px 0 10px">사업 트랙 · 기존 총괄 보고</h2>
-  <p class="sd-muted">업무 검색 적용 · 상태 필터는 아래 부서 카드에만 적용 · 보고 원문이며 현재 실행 증거가 아닙니다.</p>
+  <h2 id="sdBusinessSection" tabindex="-1" style="font-size:19px;margin:18px 0 10px">업무방별 트랙</h2>
+  <p class="sd-muted">실제 업무방 기준으로 분류합니다. 플랫폼·상품은 해당 방의 하위 업무입니다. 상태 필터는 아래 상세 업무 카드에만 적용합니다.</p>
   <div id="sdBusinessCards" class="sd-grid" aria-live="polite"></div>
-  <details id="sdRoadmapPanel" tabindex="-1" open><summary>프로젝트 로드맵 · 예정 업무</summary><p class="sd-muted">7개 기존 사업 트랙의 보고 기반 다음 작업입니다. 장기 단계, 담당자, 마감일 및 실행 상태는 확인되지 않으면 추정하지 않습니다. 이 화면은 읽기 전용입니다.</p><div id="sdRoadmapCards" class="sd-grid"></div></details>
+  <h2 style="font-size:19px;margin-top:20px">팀 전체 및 공용 지원방</h2><div id="sdSupportCards" class="sd-grid"></div>
+  <details id="sdRoadmapPanel" tabindex="-1" open><summary>프로젝트 로드맵 · 예정 업무</summary><p class="sd-muted">6개 업무방의 해당 방 보고 기반 다음 작업입니다. 장기 단계, 담당자, 마감일 및 실행 상태는 확인되지 않으면 추정하지 않습니다. 이 화면은 읽기 전용입니다.</p><div id="sdRoadmapCards" class="sd-grid"></div></details>
   <details id="sdDependencyPanel" tabindex="-1"><summary>업무 의존관계 · 병목 관리</summary><p class="sd-muted">명시된 동일 프로젝트 로드맵 단계 ID만 연결합니다. 선행 완료는 보고 상태이며 실제 완료 또는 승인과 다릅니다. 프로젝트 간 연결은 미지원. 자동 실행하지 않습니다.</p><div class="sd-actions"><select id="sdDependencyTrack" aria-label="프로젝트"><option value="ALL">전체 프로젝트</option></select><select id="sdDependencyState" aria-label="의존관계 상태"><option value="ALL">전체 상태</option><option value="CANDIDATE">후속 실행 후보</option><option value="WAIT">선행 대기</option><option value="CONFLICT">보고 불일치</option><option value="STOP">보류·오류·검수</option><option value="ACTIVE">진행 보고</option><option value="DONE">완료 보고</option><option value="UNKNOWN">미확인</option></select></div><p id="sdDependencySummary" class="sd-muted" aria-live="polite"></p><div id="sdDependencyCards" class="sd-grid"></div></details>
   <details id="sdKpiPanel" tabindex="-1"><summary>사업 성과 · KPI 관리</summary><p class="sd-muted">정형 보고에 기재된 기간별 실적만 표시합니다. 0과 미확인은 구분합니다. 매출-비용 차이는 순이익을 의미하지 않으며 다른 기간·사업을 합산하지 않습니다. 완료 보고율은 최신 로드맵 단계 기준이며 생산성이나 실제 작업 완료를 확정하지 않습니다.</p><div class="sd-actions"><select id="sdKpiTrack" aria-label="성과 프로젝트"><option value="ALL">전체 프로젝트</option></select></div><p id="sdKpiSummary" class="sd-muted" aria-live="polite"></p><div id="sdKpiCards" class="sd-grid"></div><h3>부서별 로드맵 단계 보고 집계 (전체 프로젝트)</h3><div id="sdDepartmentMetrics" class="sd-grid"></div></details>
-  <details><summary>사업 성과 보고 양식</summary><p class="sd-muted">총괄방 기존 보고자용. 실제 출처·기간·회계 기준을 확인한 수치만 작성. 미확인은 null. 예시는 실제 실적이 아닙니다.</p><pre id="sdKpiExample" style="white-space:pre-wrap"></pre></details>
+  <details><summary>사업 성과 보고 양식</summary><p class="sd-muted">해당 업무방에 track을 실제 방 slug로 작성합니다. 실제 출처·기간·회계 기준을 확인한 수치만 작성. 미확인은 null. 예시는 실제 실적이 아닙니다.</p><pre id="sdKpiExample" style="white-space:pre-wrap"></pre></details>
   <details id="sdIssuePanel" tabindex="-1" open><summary>승인·오류·보류 관리</summary><p id="sdIssueSummary" class="sd-muted"></p><p class="sd-muted">최신 정형 업무 및 로드맵 보고를 표시합니다. 이 화면에서 승인하거나 오류를 해제하지 않습니다.</p><div id="sdIssueCards" class="sd-grid"></div></details>
   <details id="sdExecutionPanel" tabindex="-1" open><summary>AI 실행 근거 · 작업 상태</summary><p id="sdExecutionSummary" class="sd-muted"></p><p class="sd-muted">업무 계획 및 실행 보고를 분리합니다. 현재 연결은 기존 미팅룸의 실행 조회 영수증 수신 방식이며, 직접 MCP 실시간 조회가 아닙니다. 실행·완료·승인 여부는 독립 검증 전입니다.</p><div id="sdExecutionCards" class="sd-grid"></div></details>
-  <details id="sdHistoryPanel" tabindex="-1"><summary>업무 이력 · 보고 타임라인</summary><p class="sd-muted">각 부서 최근 100개 메시지에서 업무 보고만 추출합니다. 상태 변경은 동일 보고 유형·식별자 안에서 관측된 변화이며, 부서 업무는 동일 제목 기준입니다. 제목이 같아도 같은 실제 작업이라는 보장은 없습니다. 실제 실행 이력이나 전체 보관 기록이 아닙니다. 총괄 사업 요약은 상태 미확인으로 분리합니다.</p><div class="sd-actions"><select id="sdHistoryRoom" aria-label="이력 부서"><option value="ALL">전체 부서</option><option value="general">총괄</option><option value="dev">공동개발실</option><option value="shorts">쇼츠</option><option value="store">커머스</option><option value="homepage">홈페이지</option></select><select id="sdHistoryKind" aria-label="보고 종류"><option value="ALL">전체 종류</option><option value="TASK">부서 업무</option><option value="ROADMAP">로드맵 단계</option><option value="EXECUTION">실행 보고</option><option value="BUSINESS">사업 현황</option></select><select id="sdHistoryStatus" aria-label="보고 상태"><option value="ALL">전체 상태</option><option value="RUNNING">진행</option><option value="READY">예정</option><option value="REVIEW">검수</option><option value="VERIFIED">완료 보고</option><option value="COMPLETED">실행 종료 보고</option><option value="FAILED">실패</option><option value="BLOCKED">오류</option><option value="HOLD">보류</option><option value="CANCELLED">취소</option><option value="TIMED_OUT">시간 초과</option><option value="PENDING">대기</option><option value="NOT_FOUND">조회 불가</option><option value="UNKNOWN">미확인</option></select><label>시작일 <input id="sdHistoryFrom" type="date"></label><label>종료일 <input id="sdHistoryTo" type="date"></label></div><p id="sdHistorySummary" class="sd-muted" aria-live="polite"></p><div id="sdHistoryCards" class="sd-grid"></div></details>
+  <details id="sdHistoryPanel" tabindex="-1"><summary>업무 이력 · 보고 타임라인</summary><p class="sd-muted">각 부서 최근 100개 메시지에서 업무 보고만 추출합니다. 상태 변경은 동일 보고 유형·식별자 안에서 관측된 변화이며, 부서 업무는 동일 제목 기준입니다. 제목이 같아도 같은 실제 작업이라는 보장은 없습니다. 실제 실행 이력이나 전체 보관 기록이 아닙니다. 기존 general 보고는 원래 방에 보존되며 이 집계에 포함하지 않습니다.</p><div class="sd-actions"><select id="sdHistoryRoom" aria-label="이력 부서"><option value="ALL">전체 부서</option><option value="shorts">쇼츠·콘텐츠</option><option value="store">쭈마켓21·쇼핑</option><option value="dev">개발·자동화</option><option value="homepage">홈페이지</option><option value="cardnews">카드뉴스 제작실</option><option value="blog">블로그 제작실</option></select><select id="sdHistoryKind" aria-label="보고 종류"><option value="ALL">전체 종류</option><option value="TASK">부서 업무</option><option value="ROADMAP">로드맵 단계</option><option value="EXECUTION">실행 보고</option></select><select id="sdHistoryStatus" aria-label="보고 상태"><option value="ALL">전체 상태</option><option value="RUNNING">진행</option><option value="READY">예정</option><option value="REVIEW">검수</option><option value="VERIFIED">완료 보고</option><option value="COMPLETED">실행 종료 보고</option><option value="FAILED">실패</option><option value="BLOCKED">오류</option><option value="HOLD">보류</option><option value="CANCELLED">취소</option><option value="TIMED_OUT">시간 초과</option><option value="PENDING">대기</option><option value="NOT_FOUND">조회 불가</option><option value="UNKNOWN">미확인</option></select><label>시작일 <input id="sdHistoryFrom" type="date"></label><label>종료일 <input id="sdHistoryTo" type="date"></label></div><p id="sdHistorySummary" class="sd-muted" aria-live="polite"></p><div id="sdHistoryCards" class="sd-grid"></div></details>
   <details id="sdReceiptPanel" tabindex="-1"><summary>실행 보고 가져오기 · 대표 승인 전송</summary><p class="sd-muted">실제 조회 결과를 붙여넣고 미리 확인한 뒤 기존 로그인으로 해당 부서 미팅룸에 전송합니다. 자동 전송·인증 변경 없음. 원문 메시지와 일치해야 전송 확인으로 표시합니다.</p><label for="sdReceiptInput">실행 보고 원문</label><textarea id="sdReceiptInput" rows="5" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="[STUDIO_EXECUTION_V1] ..."></textarea><div class="sd-actions"><button type="button" id="sdReceiptCheck">보고 검증 · 미리보기</button><button type="button" id="sdReceiptSend" disabled>확인한 보고 전송</button></div><pre id="sdReceiptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="sdReceiptNotice" aria-live="polite"></p></details>
   <details><summary>실행 조회 보고 양식</summary><p class="sd-muted">기존 부서 미팅룸에 실제 조회 도구 응답에서 확인된 값만 보고합니다. 예시는 형식 안내이며 실제 작업이 아닙니다. 시간이나 결과가 없으면 null, 조회 실패는 UNKNOWN 또는 NOT_FOUND. 비밀·개인정보·내부 경로 금지.</p><pre id="sdExecutionExample"></pre></details>
-  <details><summary>프로젝트 로드맵 보고 양식</summary><p class="sd-muted">총괄방 기존 보고자용. 실제 근거를 갖춘 사업 보고만 기록하며 개인 정보는 포함하지 않습니다. 기한 미정은 null로 기재합니다.</p><pre id="sdRoadmapExample"></pre></details>
+  <details><summary>프로젝트 로드맵 보고 양식</summary><p class="sd-muted">해당 업무방에 track을 실제 방 slug로 작성합니다. 실제 근거를 갖춘 업무 보고만 기록하며 개인 정보는 포함하지 않습니다. 기한 미정은 null로 기재합니다.</p><pre id="sdRoadmapExample"></pre></details>
   <h2 style="font-size:19px;margin:24px 0 10px">부서별 정형 업무 보고</h2>
   <div id="sdDepartmentSection" tabindex="-1" aria-label="부서 업무 현황"><h2>부서 업무 현황</h2></div><div id="sdCards" class="sd-grid" aria-live="polite"></div>
   <details><summary>부서 업무 보고 양식</summary><p class="sd-muted">기존 미팅룸의 해당 부서에 아래 형식으로 한 줄 보고를 남기면 표시됩니다. 실제 근거가 없으면 RUNNING 또는 VERIFIED로 보고하지 마세요. 개인 정보·인증정보·비밀 경로를 쓰지 마세요. 이 화면은 메시지를 작성하거나 변경하지 않습니다.</p><pre id="sdExample"></pre></details>
@@ -1945,8 +1946,10 @@
   $("logoutBtnSide").addEventListener("click", logout);
 
 
-  /* ---------- Studio dashboard v1.0 RC1 (CEO view, operational acceptance pending) ---------- */
-  var sdRooms=[["general","총괄"],["dev","공동개발실"],["shorts","쇼츠 제작"],["store","커머스"],["homepage","홈페이지"]];
+  /* ---------- Studio dashboard v1.0 RC2 (room-based, operational acceptance pending) ---------- */
+  var sdRooms=[["shorts","쇼츠·콘텐츠"],["store","쭈마켓21·쇼핑"],["dev","개발·자동화"],["homepage","홈페이지"],["cardnews","호기심채집소 | 카드뉴스 제작실"],["blog","블로그 제작실"]];
+  var sdSupportRooms=[["general","종합 협업방 (팀 전체)"],["schedule","일정 공유"],["library","도서관"],["school","학교"]],sdAvailableRooms=new Set();
+  var sdRoomTopics={shorts:"유튜브 · 네이버 클립",store:"쭈마켓21 · 해외구매대행",dev:"AI Studio · 개발 · 자동화",homepage:"JOO IN WORLD · 홈페이지",cardnews:"카드뉴스 · 인스타그램 카드뉴스",blog:"네이버 블로그 · AI 취업 프롬프트팩"};
   var sdStates={RUNNING:"진행 보고",READY:"예정",REVIEW:"검수/승인 대기",VERIFIED:"완료 보고",HOLD:"보류",BLOCKED:"오류",UNKNOWN:"미확인"};
   var sdData=[],sdTracks=[],sdPlans=Object.create(null),sdKpis=Object.create(null),sdExec=[],sdHistoryRows=[],sdHistoryScanned=0,sdEpoch=0,sdOpen=false,sdPreviousFocus=null,sdTimer=null;
   function sdAllowed(){return isCeo() && !$("app").classList.contains("hidden");}
@@ -1970,44 +1973,14 @@
     }catch(e){return {status:"UNKNOWN",reason:"최신 업무 보고 형식 오류",id:String(latest.id)};}
   }
 
-  // Existing consolidated business report adapter; never infer execution or approval.
-  function sdBusinessTracks(messages,now){
-    if(!Array.isArray(messages))return [];
-    function clean(m){return typeof m.content==="string"&&m.content.length<=24000?m.content.replace(/\\n/g,"\n").replace(/\r/g,""):"";}
-    function valid(m){return m&&m.sender==="피클"&&Number.isSafeInteger(Number(m.id))&&Number(m.id)>0&&Number.isFinite(Date.parse(m.created_at))&&Date.parse(m.created_at)<=now+300000;}
-    var all=messages.filter(valid).sort(function(a,b){return Number(b.id)-Number(a.id);});
-    var overview=all.find(function(m){return /\[전체 현황 보고서\]/.test(clean(m).split("\n")[0]);});
-    if(!overview)return [];
-    var base=Date.parse(overview.created_at),stale=now-base>86400000;
-    var details=all.filter(function(m){return Number(m.id)>Number(overview.id)&&Number(m.id)<=Number(overview.id)+10&&Math.abs(Date.parse(m.created_at)-base)<=120000&&/\[전체 현황 보고서\s*[②③]\]/.test(clean(m).split("\n")[0]);});
-    var allowed={"①":"유튜브","②":"네이버 클립","③":"네이버 블로그","④":"AI 취업 프롬프트팩","⑤":"인스타그램","⑥":"해외구매대행","⑦":"JOO IN WORLD"},sections={};
-    details.forEach(function(m){
-      var key=null;
-      clean(m).split("\n").forEach(function(line){
-        var heading=line.match(/^\s*(?:\*\*)?([①②③④⑤⑥⑦⑧⑨⑩⑪])\s+/);
-        if(heading){key=Object.prototype.hasOwnProperty.call(allowed,heading[1])?heading[1]:null;return;}
-        if(/^\s*(?:\*\*)?(?:🔴|🟠|🟡|■)/u.test(line)){key=null;return;}
-        if(key&&/^\s*[-·]\s+/.test(line)){
-          var t=line.replace(/^\s*[-·]\s+/,"").trim();
-          if(t&&t.length<=600&&/다음|예정|대기|남은|필요|미확인|미실행|미발행|미게시|보류|미입력|만료|미정|정지|검수|승인|재검수|미확보|미선정|미등록/.test(t))(sections[key]||(sections[key]=[])).push({text:t,id:String(m.id)});
-        }
-      });
-    });
-    return clean(overview).split("\n").map(function(line){
-      var m=line.match(/^\s*([①②③④⑤⑥⑦])\s+(.+?)\s+[—–]\s+(.+)$/);
-      if(!m||m[3].length>700)return null;
-      var ds=(sections[m[1]]||[]).slice(0,5);
-      return {track:m[1],name:allowed[m[1]],current:m[3],next:ds.map(function(x){return x.text;}).join("\n")||"후속 항목 자동 추출 미확인 — 총괄 보고 원문 확인",ids:[String(overview.id)].concat(Array.from(new Set(ds.map(function(x){return x.id;})))),time:overview.created_at,stale:stale,reporter:overview.sender};
-    }).filter(Boolean);
-  }
-  var sdTrackNames={"①":"유튜브","②":"네이버 클립","③":"네이버 블로그","④":"AI 취업 프롬프트팩","⑤":"인스타그램","⑥":"해외구매대행","⑦":"JOO IN WORLD"};
-  function sdMilestones(messages,now){
+  var sdTrackNames=Object.fromEntries(sdRooms);
+  function sdMilestones(messages,now,slug){
     var out=Object.create(null),marker="[STUDIO_ROADMAP_V1] ";
     if(!Array.isArray(messages))return out;
     var latest=Object.create(null);
-    messages.filter(function(m){return m&&m.sender==="피클"&&typeof m.content==="string"&&m.content.startsWith(marker)&&Number.isSafeInteger(Number(m.id))&&Number(m.id)>0;}).sort(function(a,b){return Number(b.id)-Number(a.id);}).forEach(function(m){
+    messages.filter(function(m){return m&&typeof m.content==="string"&&m.content.startsWith(marker)&&Number.isSafeInteger(Number(m.id))&&Number(m.id)>0;}).sort(function(a,b){return Number(b.id)-Number(a.id);}).forEach(function(m){
       var d;try{d=JSON.parse(m.content.slice(marker.length));}catch(e){return;}
-      if(!d||!Object.prototype.hasOwnProperty.call(sdTrackNames,d.track)||latest[d.track])return;
+      if(!d||!Object.prototype.hasOwnProperty.call(sdTrackNames,d.track)||d.track!==slug||latest[d.track])return;
       latest[d.track]=true;
       var row={id:String(m.id),time:m.created_at,valid:false,reason:"로드맵 보고 형식 오류"};
       out[d.track]=row;
@@ -2033,7 +2006,7 @@
     var issues=[];
     function add(x){if(["REVIEW","BLOCKED","HOLD"].includes(x.status))issues.push(x);}
     rows.forEach(function(x){add({title:x.name+" · "+(x.current||"업무 미확인"),status:x.status,evidence:x.evidence||"미확인",source:x.id?"#"+x.slug+" #"+x.id:"",time:x.time,slug:x.slug});});
-    Object.keys(plans).forEach(function(k){var p=plans[k];if(!p.valid||p.stale)return;p.stages.forEach(function(t){add({title:sdTrackNames[k]+" · "+t.title,status:t.status,evidence:t.evidence,source:"#general #"+p.id,time:p.time,slug:t.department});});});
+    Object.keys(plans).forEach(function(k){var p=plans[k];if(!p.valid||p.stale)return;p.stages.forEach(function(t){add({title:sdTrackNames[k]+" · "+t.title,status:t.status,evidence:t.evidence,source:"#"+k+" #"+p.id,time:p.time,slug:t.department});});});
     var rank={BLOCKED:0,REVIEW:1,HOLD:2};
     return issues.sort(function(a,b){return rank[a.status]-rank[b.status];});
   }
@@ -2140,8 +2113,8 @@
       if(marker&&marker[1]==="TASK"){
         var t=sdParse([m],now);
         items.push({kind:"TASK",entity:t.current||("invalid:"+String(m.id)),title:t.current||"업무 보고 형식 오류",status:t.reportedStatus||"UNKNOWN",detail:t.next||t.reason||"",evidence:t.evidence||""});
-      }else if(marker&&marker[1]==="ROADMAP"&&slug==="general"){
-        var plans=sdMilestones([m],now);
+      }else if(marker&&marker[1]==="ROADMAP"){
+        var plans=sdMilestones([m],now,slug);
         Object.keys(plans).forEach(function(k){
           var p=plans[k];
           if(!p.valid){items.push({kind:"ROADMAP",entity:k,title:"로드맵 보고 형식 오류",status:"UNKNOWN",detail:p.reason});return;}
@@ -2149,8 +2122,6 @@
         });
       }else if(marker&&marker[1]==="EXECUTION"){
         sdExecutionReceipts([m],slug,now).forEach(function(x){items.push({kind:"EXECUTION",entity:x.source+":"+x.job_id,title:x.title||"실행 보고 형식 오류",status:x.reportedStatus||"UNKNOWN",detail:x.result||"",evidence:x.evidence||"",job:x.job_id});});
-      }else if(!marker&&slug==="general"){
-        sdBusinessTracks([m],now).forEach(function(t){items.push({kind:"BUSINESS",entity:t.track,track:t.track,title:t.current,status:"UNKNOWN",detail:t.name});});
       }
       seen.add(String(m.id));
       items.slice(0,20).forEach(function(t){out.push(Object.assign(t,{slug:slug,id:String(m.id),time:m.created_at,reporter:sdText(m.sender,80)||"미확인"}));});
@@ -2244,20 +2215,20 @@
     visible.sort(function(a,b){return rank[a.state]-rank[b.state]||(b.impact||0)-(a.impact||0);}).forEach(function(x){
       var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",sdTrackNames[x.track]+(x.id?" · "+x.id+" · "+x.title:"")),sdElement("span",labels[x.state],"sd-tag"),sdElement("p",x.reason));
       if(x.id){[["담당 부서",x.department],["선행 업무 (직접·간접)",x.prior.join("\n")||"없음 (보고 기준)"],["미완료 선행 업무",x.missing.join("\n")||"없음 (보고 기준)"],["후속 영향",x.next.join("\n")||"없음 (보고 기준)"],["타 부서 선행 협업",x.cross.join("\n")||"없음 (보고 기준)"],["후속 미완료 단계 수",String(x.impact)],["기한", (x.due||"미확인")+(x.overdue?" · 기한 경과 보고":"")],["보고 근거",x.evidence]].forEach(function(v){c.append(sdElement("h3",v[0]),sdElement("p",v[1]));});}
-      if(x.source)c.append(sdElement("div","#general #"+x.source+" · 실행 미검증","sd-meta sd-muted"));
+      if(x.source)c.append(sdElement("div","#"+x.track+" #"+x.source+" · 실행 미검증","sd-meta sd-muted"));
       root.append(c);
     });
     if(!visible.length)root.append(sdElement("p","조건에 해당하는 보고 없음","sd-muted"));
   }
   var sdKpiSpec={published:{label:"발행 수",unit:"건"},views:{label:"조회수",unit:"회"},orders:{label:"주문 수",unit:"건"},visits:{label:"방문 수",unit:"회"},sales_krw:{label:"매출",unit:"원"},cost_krw:{label:"비용",unit:"원"}};
-  var sdKpiAllowed={"①":["published","views","sales_krw","cost_krw"],"②":["published","views","sales_krw","cost_krw"],"③":["published","views","visits","sales_krw","cost_krw"],"④":["orders","sales_krw","cost_krw"],"⑤":["published","views","sales_krw","cost_krw"],"⑥":["orders","sales_krw","cost_krw"],"⑦":["published","visits","sales_krw","cost_krw"]};
+  var sdKpiAllowed={shorts:["published","views","sales_krw","cost_krw"],store:["orders","sales_krw","cost_krw"],dev:["cost_krw"],homepage:["published","visits","sales_krw","cost_krw"],cardnews:["published","views","sales_krw","cost_krw"],blog:["published","views","visits","orders","sales_krw","cost_krw"]};
   function sdKpiDate(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;}
-  function sdKpiReports(messages,now,today){
+  function sdKpiReports(messages,now,today,slug){
     var out=Object.create(null),marker="[STUDIO_KPI_V1] ";
     if(!Array.isArray(messages))return out;
-    messages.filter(function(m){return m&&m.sender==="피클"&&typeof m.content==="string"&&m.content.startsWith(marker)&&Number.isSafeInteger(Number(m.id))&&Number(m.id)>0;}).sort(function(a,b){return Number(b.id)-Number(a.id);}).forEach(function(m){
+    messages.filter(function(m){return m&&typeof m.content==="string"&&m.content.startsWith(marker)&&Number.isSafeInteger(Number(m.id))&&Number(m.id)>0;}).sort(function(a,b){return Number(b.id)-Number(a.id);}).forEach(function(m){
       var d;try{d=JSON.parse(m.content.slice(marker.length));}catch(e){return;}
-      if(!d||!Object.prototype.hasOwnProperty.call(sdTrackNames,d.track)||out[d.track])return;
+      if(!d||!Object.prototype.hasOwnProperty.call(sdTrackNames,d.track)||d.track!==slug||out[d.track])return;
       var row={id:String(m.id),time:m.created_at,valid:false,reason:"최신 성과 보고 형식 오류"};out[d.track]=row;
       try{
         var ts=Date.parse(m.created_at);
@@ -2295,16 +2266,16 @@
   function sdRenderKpi(){
     var root=$("sdKpiCards");root.replaceChildren();
     var today=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"}),stage=sdStageMetrics(sdPlans,today),q=$("sdSearch").value.trim().toLowerCase(),filter=$("sdKpiTrack").value;
-    $("sdKpiSummary").textContent="정형 성과 보고 확인 "+Object.values(sdKpis).filter(function(p){return p.valid;}).length+"/7 · 최신 로드맵 확인 "+stage.projects.filter(function(p){return p.known;}).length+"/7 · 보고 기간별 수치, 프로젝트 간 합산 없음";
+    $("sdKpiSummary").textContent="정형 성과 보고 확인 "+Object.values(sdKpis).filter(function(p){return p.valid;}).length+"/"+sdRooms.length+" · 최신 로드맵 확인 "+stage.projects.filter(function(p){return p.known;}).length+"/"+sdRooms.length+" · 보고 기간별 수치, 프로젝트 간 합산 없음";
     stage.projects.filter(function(x){return (filter==="ALL"||x.track===filter)&&(!q||[sdTrackNames[x.track],JSON.stringify(sdKpis[x.track]||{} )].join(" ").toLowerCase().includes(q));}).forEach(function(x){
       var c=sdElement("article",null,"sd-card"),p=sdKpis[x.track];c.append(sdElement("h2",sdTrackNames[x.track]));
-      c.append(sdElement("h3","로드맵 완료 보고율"),sdElement("p",x.known?x.verified+"/"+x.total+" 단계 · "+x.rate+"% (실행 독립 검증 전) · #general #"+x.source:"미확인"));
-      if(!p||!p.valid){c.append(sdElement("p",p?p.reason+" · #general #"+p.id:"실적·목표·매출·비용 미확인","sd-muted"));}
+      c.append(sdElement("h3","로드맵 완료 보고율"),sdElement("p",x.known?x.verified+"/"+x.total+" 단계 · "+x.rate+"% (실행 독립 검증 전) · #"+x.track+" #"+x.source:"미확인"));
+      if(!p||!p.valid){c.append(sdElement("p",p?p.reason+" · #"+x.track+" #"+p.id:"실적·목표·매출·비용 미확인","sd-muted"));}
       else{
         c.append(sdElement("span",p.stale?"이전 성과 보고":"최근 성과 보고","sd-tag"),sdElement("p","실적 기간 (KST): "+p.from+" ~ "+p.to));
         p.metrics.forEach(function(m){var spec=sdKpiSpec[m.key],rate=sdKpiAchievement(m);c.append(sdElement("h3",spec.label),sdElement("p","실적 "+sdKpiValue(m.actual,spec.unit)+" / "+(m.key==="cost_krw"?"예산 ":"목표 ")+sdKpiValue(m.target,spec.unit)+(rate===null?"":" · 목표 대비 "+rate+"%")),sdElement("p","근거: "+m.evidence,"sd-muted"));});
         if(p.basis)c.append(sdElement("h3","매출-비용 차이 (순이익 확정 아님)"),sdElement("p",sdKpiValue(p.difference,"원")),sdElement("p","보고 회계 기준: "+p.basis));
-        c.append(sdElement("div","#general #"+p.id+" · "+new Date(p.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+p.evidence,"sd-meta sd-muted"));
+        c.append(sdElement("div","#"+x.track+" #"+p.id+" · "+new Date(p.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+p.evidence,"sd-meta sd-muted"));
       }
       root.append(c);
     });
@@ -2315,12 +2286,12 @@
   function sdRenderRoadmap(){
     var root=$("sdRoadmapCards");root.replaceChildren();
     var q=$("sdSearch").value.toLowerCase().trim();
-    sdRoadmap(sdTracks).filter(function(x){return !q||[x.name,x.current,x.next].join(" ").toLowerCase().includes(q);}).forEach(function(x){
+    sdRoadmap(sdData.map(function(t){return {track:t.slug,current:t.current||"정형 보고 미확인",next:t.next||"미확인",stale:t.status==="UNKNOWN",ids:t.id?[t.id]:[],time:t.time};})).filter(function(x){return !q||[x.name,x.current,x.next].join(" ").toLowerCase().includes(q);}).forEach(function(x){
       var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",x.name),sdElement("span",x.state+" · 실행 미검증","sd-tag"));
       [["현재 보고",x.current],["후속 작업 후보 (보고 원문)",x.next]].forEach(function(v){c.append(sdElement("h3",v[0]),sdElement("p",v[1]));});
       var p=sdPlans[x.id];c.append(sdElement("h3","장기 목표"),sdElement("p",p&&p.valid?p.goal:"미확인"));
-      if(p&&p.valid){c.append(sdElement("p",(p.stale?"이전 로드맵 · 최신 상태 미확인":"로드맵 보고 · 실행 미검증")+" · #general #"+p.id,"sd-muted"));p.stages.forEach(function(t){c.append(sdElement("h3",t.id+" · "+t.title),sdElement("p","담당 부서: "+t.department+" | 기한: "+(t.due||"미확인")+" | "+(p.stale?"이전 보고: ":"")+sdStates[t.status]),sdElement("p","선행 단계: "+(t.depends.join(", ")||"없음 (보고 기준)")+"\n근거: "+t.evidence));});}else{c.append(sdElement("p",p?p.reason+" · #"+p.id:"세부 단계·담당 부서·기한 미확인","sd-muted"));}
-      if(x.source)c.append(sdElement("div","#general · "+x.source+" · "+new Date(x.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST","sd-meta sd-muted"));
+      if(p&&p.valid){c.append(sdElement("p",(p.stale?"이전 로드맵 · 최신 상태 미확인":"로드맵 보고 · 실행 미검증")+" · #"+x.id+" #"+p.id,"sd-muted"));p.stages.forEach(function(t){c.append(sdElement("h3",t.id+" · "+t.title),sdElement("p","담당 부서: "+t.department+" | 기한: "+(t.due||"미확인")+" | "+(p.stale?"이전 보고: ":"")+sdStates[t.status]),sdElement("p","선행 단계: "+(t.depends.join(", ")||"없음 (보고 기준)")+"\n근거: "+t.evidence));});}else{c.append(sdElement("p",p?p.reason+" · #"+p.id:"세부 단계·담당 부서·기한 미확인","sd-muted"));}
+      if(x.source)c.append(sdElement("div","#"+x.id+" · "+x.source+" · "+new Date(x.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST","sd-meta sd-muted"));
       root.append(c);
     });
     if(!root.childNodes.length)root.append(sdElement("p","검색 결과 없음","sd-muted"));
@@ -2328,14 +2299,20 @@
   function sdRenderTracks(){
     var root=$("sdBusinessCards");root.replaceChildren();
     var q=$("sdSearch").value.toLowerCase().trim();
-    var tracks=sdTracks.filter(function(x){return !q||[x.name,x.current,x.next].join(" ").toLowerCase().includes(q);});
-    if(!tracks.length){root.append(sdElement("p",sdTracks.length?"검색 결과 없음":"기존 총괄 보고서 미확인 또는 조회 범위 밖","sd-muted"));return;}
-    tracks.forEach(function(x){
-      var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",x.name));
-      var badge=sdElement("span",x.stale?"이전 보고 · 최신 미확인":"총괄 보고 · 실행 미검증","sd-tag");badge.dataset.status="UNKNOWN";c.append(badge);
-      [["현재 업무 (보고 원문)",x.current],["후속·검수·보류 항목 (보고 원문)",x.next]].forEach(function(v){c.append(sdElement("h3",v[0]),sdElement("p",v[1]));});
-      c.append(sdElement("div","출처 #general · "+x.reporter+" · 메시지 "+x.ids.map(function(id){return "#"+id;}).join(", ")+" · "+new Date(x.time).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST","sd-meta sd-muted"));root.append(c);
+    sdRooms.forEach(function(pair){
+      var x=sdData.find(function(t){return t.slug===pair[0];})||{slug:pair[0],name:pair[1],status:"UNKNOWN"};
+      var topics=sdRoomTopics[x.slug]||"";
+      if(q&&![x.name,x.slug,topics,x.current,x.next].join(" ").toLowerCase().includes(q))return;
+      var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",x.name+" · #"+x.slug),sdElement("p",topics,"sd-muted"));
+      var badge=sdElement("span",sdStates[x.status]||"미확인","sd-tag");badge.dataset.status=x.status;c.append(badge);
+      c.append(sdElement("h3","현재 업무 (해당 방 정형 보고)"),sdElement("p",x.current||"미확인"),sdElement("h3","다음 업무"),sdElement("p",x.next||"미확인"));
+      if(x.id)c.append(sdElement("div","#"+x.slug+" #"+x.id+" · "+(x.reporter||"미확인")+" · 보고 기반","sd-meta sd-muted"));
+      if(x.available){var b=sdElement("button","미팅룸 열기");b.type="button";b.addEventListener("click",function(){sdClose();openRoom(x.slug);});c.append(b);}
+      root.append(c);
     });
+    if(!root.childNodes.length)root.append(sdElement("p","검색 결과 없음","sd-muted"));
+    var support=$("sdSupportCards");support.replaceChildren();
+    sdSupportRooms.forEach(function(pair){var c=sdElement("article",null,"sd-card");c.append(sdElement("h2",pair[1]),sdElement("p",pair[0]==="general"?"팀 전체 협업 · 사업 트랙 아님":"공용 지원방 · 사업 실적 집계 제외","sd-muted"));if(sdAvailableRooms.has(pair[0])){var b=sdElement("button","미팅룸 열기");b.type="button";b.addEventListener("click",function(){sdClose();openRoom(pair[0]);});c.append(b);}else c.append(sdElement("p","접근 상태 미확인","sd-muted"));support.append(c);});
   }
 
   function sdElement(tag,txt,cls){var n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
@@ -2346,7 +2323,7 @@
   function sdRenderRelease(){
     var root=$("sdReleaseCards");root.replaceChildren();
     var c=sdReleaseCoverage(sdData,sdTracks,sdPlans,sdKpis,sdExec);
-    [["부서 조회 응답",c.rooms+"/5"],["최신 정형 부서 보고",c.task+"/5"],["최신 총괄 사업 요약",c.business+"/7"],["최신 로드맵",c.plans+"/7"],["최신 성과 보고",c.kpis+"/7"],["유효한 최신 실행 보고",String(c.exec)+"건"]].forEach(function(v){var n=sdElement("div",null,"sd-stat");n.append(sdElement("span",v[0],"sd-muted"),sdElement("strong",v[1]));root.append(n);});
+    [["업무방 조회 응답",c.rooms+"/"+sdRooms.length],["최신 정형 업무 보고",c.task+"/"+sdRooms.length],["최신 로드맵",c.plans+"/"+sdRooms.length],["최신 성과 보고",c.kpis+"/"+sdRooms.length],["유효한 최신 실행 보고",String(c.exec)+"건"]].forEach(function(v){var n=sdElement("div",null,"sd-stat");n.append(sdElement("span",v[0],"sd-muted"),sdElement("strong",v[1]));root.append(n);});
     $("sdReleaseNotice").textContent="운영 승인 미확정 · 자동 보고 연결 및 실제 인증 환경 검증은 별도. 이 화면의 수신 건수는 업무 완료·시스템 가동 여부를 확정하지 않습니다.";
   }
   function sdJump(target){
@@ -2382,7 +2359,7 @@
     if(!list.length)cards.append(sdElement("p","표시할 업무가 없습니다.","sd-muted"));
   }
   function sdClose(){
-    sdEpoch++;sdOpen=false;sdReceiptReset();$("sdReleaseCards").replaceChildren();$("sdReleaseNotice").textContent="";sdKpis=Object.create(null);$("sdKpiCards").replaceChildren();$("sdDepartmentMetrics").replaceChildren();$("sdKpiSummary").textContent="";$("sdDependencyCards").replaceChildren();$("sdDependencySummary").textContent="";sdHistoryRows=[];sdHistoryScanned=0;$("sdHistoryCards").replaceChildren();$("sdHistorySummary").textContent="";sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
+    sdEpoch++;sdOpen=false;sdReceiptReset();sdAvailableRooms=new Set();$("sdSupportCards").replaceChildren();$("sdReleaseCards").replaceChildren();$("sdReleaseNotice").textContent="";sdKpis=Object.create(null);$("sdKpiCards").replaceChildren();$("sdDepartmentMetrics").replaceChildren();$("sdKpiSummary").textContent="";$("sdDependencyCards").replaceChildren();$("sdDependencySummary").textContent="";sdHistoryRows=[];sdHistoryScanned=0;$("sdHistoryCards").replaceChildren();$("sdHistorySummary").textContent="";sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
     $("sdUpdated").textContent="아직 조회하지 않음";$("sdRefresh").disabled=false;
     $("app").inert=false;
     if(sdPreviousFocus&&sdAllowed())sdPreviousFocus.focus();sdPreviousFocus=null;
@@ -2394,11 +2371,11 @@
     var result=await api("/api/rooms");
     if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
     if(result._status===401){sdClose();showLogin();return;}
-    if(!result.ok||!Array.isArray(result.rooms)){
+    if(!result.ok||!Array.isArray(result.rooms)){sdAvailableRooms=new Set();
       sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;
       sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"방 목록 조회 실패"};});sdRender();$("sdUpdated").textContent="조회 실패 · 최신 업무 미확인";$("sdRefresh").disabled=false;return;
     }
-    var available=new Set(result.rooms.filter(function(r){return r&&typeof r.slug==="string";}).map(function(r){return r.slug;}));var rows=[],tracks=[],plans=Object.create(null),kpis=Object.create(null),exec=[],history=[],scanned=0,failed=0;
+    var available=new Set(result.rooms.filter(function(r){return r&&typeof r.slug==="string";}).map(function(r){return r.slug;}));sdAvailableRooms=available;var rows=[],tracks=[],plans=Object.create(null),kpis=Object.create(null),exec=[],history=[],scanned=0,failed=0;
     for(var i=0;i<sdRooms.length;i++){
       if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
       var pair=sdRooms[i],base={slug:pair[0],name:pair[1],available:available.has(pair[0])};
@@ -2407,12 +2384,12 @@
       if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
       if(r._status===401){sdClose();showLogin();return;}
       if(!r.ok||!Array.isArray(r.messages)){failed++;rows.push(Object.assign(base,{status:"UNKNOWN",reason:"부서 메시지 조회 실패 또는 응답 형식 오류"}));continue;}
-      if(base.slug==="general"&&r.ok){tracks=sdBusinessTracks(r.messages,Date.now());plans=sdMilestones(r.messages,Date.now());kpis=sdKpiReports(r.messages,Date.now(),new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"}));}
+      Object.assign(plans,sdMilestones(r.messages,Date.now(),base.slug));Object.assign(kpis,sdKpiReports(r.messages,Date.now(),new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"}),base.slug));
       if(r.ok){exec=exec.concat(sdExecutionReceipts(r.messages,base.slug,Date.now()));if(Array.isArray(r.messages)){scanned+=Math.min(r.messages.length,100);history=history.concat(sdHistory(r.messages,base.slug,Date.now()));}}
       rows.push(Object.assign(base,{fetched:true},sdParse(r.messages,Date.now())));
     }
-    sdData=rows;sdTracks=tracks;sdPlans=plans;sdKpis=kpis;sdExec=exec;sdHistoryRows=sdHistoryTransitions(history);sdHistoryScanned=scanned;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+(failed?"부분 조회 실패 "+failed+"/5 부서 · 누락 상태 미확인":"5/5 부서 조회 응답 확인")+" · 보고 기반 / 자동 변경 없음";$("sdRefresh").disabled=false;
-    }catch(e){if(epoch===sdEpoch&&sdOpen&&sdAllowed()){sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"통합 조회 오류"};});sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;try{sdRender();}catch(ignore){}$("sdUpdated").textContent="통합 조회 오류 · 최신 상태 미확인";$("sdRefresh").disabled=false;}}
+    sdData=rows;sdTracks=tracks;sdPlans=plans;sdKpis=kpis;sdExec=exec;sdHistoryRows=sdHistoryTransitions(history);sdHistoryScanned=scanned;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+(failed?"부분 조회 실패 "+failed+"/"+sdRooms.length+" 업무방 · 누락 상태 미확인":sdRooms.length+"/"+sdRooms.length+" 업무방 조회 응답 확인")+" · 보고 기반 / 자동 변경 없음";$("sdRefresh").disabled=false;
+    }catch(e){if(epoch===sdEpoch&&sdOpen&&sdAllowed()){sdAvailableRooms=new Set();sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"통합 조회 오류"};});sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;try{sdRender();}catch(ignore){}$("sdUpdated").textContent="통합 조회 오류 · 최신 상태 미확인";$("sdRefresh").disabled=false;}}
   }
   function sdEnter(){
     if(!sdAllowed())return;
@@ -2421,11 +2398,11 @@
     $("sdClose").focus();sdRefresh();clearInterval(sdTimer);sdTimer=setInterval(function(){if(!document.hidden)sdRefresh();},120000);
   }
   $("sdExample").textContent='[STUDIO_TASK_V1] {"status":"READY","priority":"P1","current":"최근 확인한 업무","next":"다음 수행할 한 가지 작업","evidence":"작업 ID 또는 검증 기록"}';
-  $("sdRoadmapExample").textContent='[STUDIO_ROADMAP_V1] {"track":"①","goal":"장기 목표","stages":[{"id":"S1","title":"세부 작업","department":"shorts","status":"READY","due":null,"depends":[],"evidence":"계획 근거"}]}';
+  $("sdRoadmapExample").textContent='[STUDIO_ROADMAP_V1] {"track":"shorts","goal":"장기 목표","stages":[{"id":"S1","title":"세부 작업","department":"shorts","status":"READY","due":null,"depends":[],"evidence":"계획 근거"}]}';
   $("sdExecutionExample").textContent='[STUDIO_EXECUTION_V1] {"department":"dev","source":"isolated_task_status","job_id":"EXAMPLE_ONLY","title":"조회한 작업명","status":"UNKNOWN","observed_at":"2026-01-01T00:00:00Z","started_at":null,"ended_at":null,"result":null,"evidence":"실제 도구 응답의 검증 가능한 참조"}';
   Object.keys(sdTrackNames).forEach(function(k){var o=sdElement("option",sdTrackNames[k]);o.value=k;$("sdDependencyTrack").append(o);$("sdKpiTrack").append(o.cloneNode(true));});
   $("sdKpiTrack").addEventListener("change",function(){if(sdOpen&&sdAllowed())sdRenderKpi();});
-  $("sdKpiExample").textContent='[STUDIO_KPI_V1] {"track":"①","from":"2026-01-01","to":"2026-01-31","accounting_basis":null,"evidence":"실제 보고 출처","metrics":[{"key":"views","actual":null,"target":null,"evidence":"수치 확인 출처"}]}';
+  $("sdKpiExample").textContent='[STUDIO_KPI_V1] {"track":"blog","from":"2026-01-01","to":"2026-01-31","accounting_basis":null,"evidence":"실제 보고 출처","metrics":[{"key":"views","actual":null,"target":null,"evidence":"수치 확인 출처"}]}';
   ["sdDependencyTrack","sdDependencyState"].forEach(function(id){$(id).addEventListener("change",function(){if(sdOpen&&sdAllowed())sdRenderDependencies();});});
   ["sdHistoryRoom","sdHistoryKind","sdHistoryStatus","sdHistoryFrom","sdHistoryTo"].forEach(function(id){$(id).addEventListener("change",function(){if(sdOpen&&sdAllowed())sdRenderHistory();});});
   $("sdReceiptCheck").addEventListener("click",sdReceiptCheck);
