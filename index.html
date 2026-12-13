@@ -2641,7 +2641,7 @@ function makeMeetingExport(deps) {
   const guard = (room) => {
     if (deps.base() !== BASE || !deps.allowed() || deps.room() !== room || !ROOMS.has(room)) throw Error('SCOPE_HOLD');
   };
-  const allowedFields = new Set(['id','room_slug','sender','role','content','reply_to_id','created_at','attachment','file_id','color','emoji','room']);
+  const allowedFields = new Set(['id','room_slug','sender','role','content','reply_to_id','created_at','attachment','file_id','color','emoji','room','reactions']);
   const sensitive = /-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+\S+|\b(?:sk-|gpt-|dot-)[A-Za-z0-9_-]{12,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b01[016789][- ]?\d{3,4}[- ]?\d{4}\b|(?:api[_ -]?key|password|token|secret|비밀번호|인증키|접근키|초대코드)\s*[:=]\s*\S+|https?:\/\/|[A-Za-z]:\\|(?:\d[ -]?){12,}/i;
   return async function exportPage(afterId) {
     if (busy) throw Error('BUSY');
@@ -2680,6 +2680,13 @@ function makeMeetingExport(deps) {
         const json = JSON.stringify(row);
         // Scan user text, not UUID/hash fields, retaining the previous conservative hold.
         const textFields=[row.sender,row.role,row.content,row.color||'',row.emoji||''];
+        if ('reactions' in row) {
+          if (!Array.isArray(row.reactions) || row.reactions.length>100) throw Error('REACTION_FIELDS_HOLD');
+          for (const g of row.reactions) {
+            if (!g || typeof g!=='object' || Array.isArray(g) || Object.keys(g).sort().join(',')!=='count,emoji,mine,senders' || typeof g.emoji!=='string' || !g.emoji || Array.from(g.emoji).length>16 || !Number.isSafeInteger(g.count) || g.count<0 || typeof g.mine!=='boolean' || !Array.isArray(g.senders) || g.senders.length>1000 || g.senders.some(x=>typeof x!=='string' || x.length>200)) throw Error('REACTION_FIELDS_HOLD');
+            textFields.push(g.emoji,...g.senders);
+          }
+        }
         if (file) textFields.push(file.filename,file.uploaded_by||'');
         if (textFields.some(v=>sensitive.test(v))) throw Error('SENSITIVE_REVIEW_HOLD');
         if (new TextEncoder().encode(json).length>24000) throw Error('ROW_SIZE_HOLD');
@@ -2738,7 +2745,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = makeMeetin
       });
       var result=await run(Number(input));
       toast(result.status==="EXPORTED_UNREVIEWED"?"내보내기 요청: "+result.count+"건, 첨부 "+result.files+"개, 마지막 ID "+result.last+" (로컬 검수 필요)":"조회 결과 없음 (완료 아님)");
-    }catch(e){toast("내보내기 보류: 원천/권한/형식/민감정보 확인 필요");}
+    }catch(e){
+      var codes=new Set("BUSY SCOPE_HOLD CURSOR_HOLD RESPONSE_HOLD ROW_FIELDS_HOLD ORDER_HOLD ROOM_HOLD ROW_TYPE_HOLD REPLY_HOLD ROOM_IDENTITY_HOLD ATTACHMENT_FIELDS_HOLD ATTACHMENT_ID_HOLD ATTACHMENT_META_HOLD ATTACHMENT_LIMIT_HOLD ATTACHMENT_HASH_HOLD DISPLAY_FIELD_HOLD REACTION_FIELDS_HOLD SENSITIVE_REVIEW_HOLD ROW_SIZE_HOLD ATTACHMENT_LENGTH_HOLD PAGE_SIZE_HOLD ATTACHMENT_RESPONSE_HOLD".split(" "));
+      var code=e&&codes.has(e.message)?e.message:"UNKNOWN_HOLD";
+      toast("내보내기 보류: "+code);
+    }
     finally{exportClickBusy=false;$("meetingExportSide").disabled=false;$("meetingExportTop").disabled=false;}
   }
   $("meetingExportSide").addEventListener("click",meetingExportClick);
