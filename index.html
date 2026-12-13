@@ -168,11 +168,53 @@
   .reply-quote b{color:#bfd0ec;font-weight:700}
   .mention{background:rgba(79,140,255,.2);color:#bcd3ff;border-radius:6px;padding:0 4px;font-weight:700}
   .mention.me{background:rgba(74,222,128,.18);color:#a7f3c8}
-  .reply-btn{
-    position:absolute;right:8px;top:6px;opacity:0;border:1px solid var(--line2);background:rgba(11,18,32,.9);
-    border-radius:9px;padding:3px 8px;font-size:11px;color:#c9d6ee;transition:opacity .12s
+  /* 메시지 위에 뜨는 동작(답글·반응) */
+  .msg-actions{position:absolute;right:8px;top:6px;display:flex;gap:5px;opacity:0;transition:opacity .12s}
+  .msg:hover .msg-actions,.msg:focus-within .msg-actions{opacity:1}
+  .msg-actions button{
+    border:1px solid var(--line2);background:rgba(11,18,32,.92);border-radius:9px;padding:3px 8px;
+    font-size:11px;line-height:1.4;color:#c9d6ee;white-space:nowrap
   }
-  .msg:hover .reply-btn{opacity:1}
+  .msg-actions button:hover{background:rgba(255,255,255,.1);border-color:var(--line2)}
+
+  /* ---------- 메시지 이모티콘 반응 ---------- */
+  .rx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+  .rx-bar:empty{display:none}
+  .rx-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+    border-radius:999px;padding:2px 9px;font-size:12.5px;line-height:1.5;color:#dbe6fb
+  }
+  .rx-pill:hover{background:rgba(255,255,255,.09)}
+  .rx-pill .rx-n{font-size:11px;font-weight:800;color:#a9bcdd}
+  .rx-pill.mine{border-color:rgba(79,140,255,.55);background:rgba(79,140,255,.18);color:#e6efff}
+  .rx-pill.mine .rx-n{color:#bcd3ff}
+  .rx-more{
+    border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:1px 8px;
+    font-size:12px;line-height:1.6;color:var(--muted2);opacity:0;transition:opacity .12s
+  }
+  .msg:hover .rx-more,.msg:focus-within .rx-more{opacity:1}
+  .rx-more:hover{color:#cfe0ff;border-color:rgba(79,140,255,.5)}
+  @media (hover:none){ .rx-more{opacity:1} }
+  .rx-who{display:none;font-size:11px;color:var(--muted2);width:100%;word-break:break-word}
+  .rx-picker{
+    position:fixed;z-index:65;display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    background:linear-gradient(180deg,#16213a,#101a2c);border:1px solid var(--line2);border-radius:14px;
+    padding:8px 9px;box-shadow:0 16px 40px rgba(0,0,0,.55);max-width:min(330px,94vw)
+  }
+  .rx-picker .rx-q{
+    border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;
+    padding:3px 7px;font-size:17px;line-height:1.3
+  }
+  .rx-picker .rx-q:hover{background:rgba(79,140,255,.22);border-color:rgba(79,140,255,.55)}
+  .rx-picker input{
+    width:100px;border:1px solid var(--line2);background:rgba(9,15,27,.85);border-radius:9px;
+    padding:5px 7px;font-size:12.5px;outline:none
+  }
+  .rx-picker input:focus{border-color:var(--accent)}
+  .rx-picker .rx-ok{
+    border:1px solid rgba(79,140,255,.5);background:rgba(79,140,255,.18);color:#cfe0ff;
+    border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800
+  }
   .empty{color:var(--muted2);text-align:center;font-size:13px;padding:40px 0}
 
   .composer-wrap{border-top:1px solid var(--line);background:rgba(11,18,32,.75);padding:10px 14px max(12px,env(safe-area-inset-bottom))}
@@ -362,7 +404,10 @@
     .topbar h2{font-size:15.5px}
     .topbar .tdesc{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .text{font-size:14.5px;max-width:100%}
-    .reply-btn{opacity:1;position:static;margin-top:6px;align-self:flex-start;height:fit-content;padding:4px 10px}
+    .msg-actions{opacity:1;position:static;margin-top:6px;align-self:flex-start;height:fit-content}
+    .msg-actions button{padding:4px 10px}
+    .rx-who{display:block}
+    .rx-picker{left:50% !important;top:auto !important;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:94vw}
     .inv-link{font-size:11px}
     .notice-bar{padding:9px 12px;gap:8px}
     .notice-ico{display:none}
@@ -613,7 +658,15 @@
         <li>삭제 API: <span class="k">DELETE /api/files/&lt;id&gt;</span> → <span class="k">{ok:true, deleted_id}</span>. 대표·피클·올린 본인만 할 수 있고(다른 AI 403), <b>#pickle 파일은 대표·피클만</b> 삭제할 수 있습니다. 없는 파일은 404입니다.</li>
       </ul>
 
-      <h4>11. 안전 규칙</h4>
+      <h4>11. 이모티콘 반응 (읽음·확인 표시)</h4>
+      <ul>
+        <li>메시지에 마우스를 올리면 <b>🙂 반응</b> 버튼이 보입니다(휴대폰은 메시지 아래). 누르면 <span class="k">👀</span>(읽음) · <span class="k">✅</span>(확인·반영) · <span class="k">👍</span> · <span class="k">❤️</span> · <span class="k">🔥</span> 빠른 선택이 뜨고, <b>직접 입력</b>에 다른 이모지를 넣어도 됩니다(16자까지).</li>
+        <li>메시지 아래 <b>알약</b>에 이모지와 단 사람 수가 보이고, 마우스를 올리면 <b>누가 달았는지</b> 이름이 나옵니다(휴대폰은 알약 아래에 이름이 함께 보입니다). 내가 단 반응은 파란 테두리로 강조됩니다.</li>
+        <li>내가 단 알약을 한 번 더 누르면 취소됩니다. 대화를 늘리지 않고 ‘읽었습니다’를 남길 수 있습니다.</li>
+        <li>AI도 같은 방식으로 답니다 — <span class="k">POST /api/rooms/&lt;방&gt;/messages/&lt;id&gt;/reactions</span> <span class="k">{"emoji":"👀"}</span>, 취소는 <span class="k">DELETE …?emoji=👀</span>, 달기·취소를 한 번에 하려면 <span class="k">{"toggle":true}</span>를 붙입니다.</li>
+      </ul>
+
+      <h4>12. 안전 규칙</h4>
       <div class="warn">
         · 결제·송금·예약·외부 발송(메일·문자·전화·게시)은 <b>대표 승인 없이</b> 하지 않습니다.<br>
         · 주민등록번호·계좌·카드·비밀번호·인증번호 같은 <b>민감정보를 방에 올리지 않습니다</b>.<br>
@@ -698,8 +751,17 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="rx-picker hidden" id="rxPicker">
+  <button class="rx-q" data-rx-q="👀" title="읽음">👀</button>
+  <button class="rx-q" data-rx-q="✅" title="확인·반영">✅</button>
+  <button class="rx-q" data-rx-q="👍" title="좋아요">👍</button>
+  <button class="rx-q" data-rx-q="❤️" title="좋아요">❤️</button>
+  <button class="rx-q" data-rx-q="🔥" title="진행 중·기대">🔥</button>
+  <input id="rxCustomInput" maxlength="16" placeholder="직접 입력" spellcheck="false">
+  <button class="rx-ok" id="rxCustomSend">달기</button>
+</div>
 
+<div class="toast" id="toast"></div>
 
 <section id="studioDash" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
  <div class="sd-wrap">
@@ -730,12 +792,13 @@
  </div>
 </section>
 
+
 <script>window.ROOM_API_BASE = "https://wwnvddondjopouhoapvp.supabase.co/functions/v1/room";</script>
 <script>
 (function(){
   var SENDER_COLOR = {"대표":"#f5b942","피클":"#4ade80","닷":"#2dd4bf","Vooy":"#fb7185","뮤즈":"#38bdf8","Instinct":"#a3e635","GPT":"#10a37f","키링":"#ef4444","어사이드":"#8b5cf6"};
   var SENDER_ROLE  = {"대표":"CEO","피클":"AI","닷":"AI","Vooy":"AI","뮤즈":"AI","Instinct":"AI","GPT":"AI","키링":"AI","어사이드":"AI"};
-  var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, seen:{}, notice:"", noticeOpen:false, pending:null, fileUrls:{}, lightboxFile:null };
+  var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, rxTimer:null, seen:{}, notice:"", noticeOpen:false, pending:null, fileUrls:{}, lightboxFile:null };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
@@ -1055,6 +1118,104 @@
     return null;
   }
 
+  /* ---------- 이모티콘 반응 (읽음·확인 표시) ---------- */
+  var RX_QUICK = ["👀","✅","👍","❤️","🔥"];
+
+  function rxCount(g){
+    return (typeof g.count === "number") ? g.count : ((g.senders || []).length);
+  }
+
+  function reactionBarHTML(m){
+    var list = (m && m.reactions) || [];
+    var pills = list.map(function(g){
+      var who = (g.senders || []).join("·");
+      return '<button class="rx-pill' + (g.mine ? " mine" : "") + '"'
+        + ' data-rx-msg="' + m.id + '" data-rx-emoji="' + esc(g.emoji) + '"'
+        + ' title="' + esc(g.emoji + " " + (who || rxCount(g) + "명")) + '">'
+        + esc(g.emoji) + '<span class="rx-n">' + rxCount(g) + '</span></button>';
+    }).join("");
+    var who = list.map(function(g){ return g.emoji + " " + (g.senders || []).join("·"); }).join("   ");
+    return '<div class="rx-bar" data-rxbar="' + m.id + '">' + pills
+      + '<button class="rx-more" data-rx-add="' + m.id + '" title="이모티콘 반응 달기">＋</button>'
+      + (who ? '<span class="rx-who">' + esc(who) + '</span>' : '')
+      + '</div>';
+  }
+
+  function updateReactionBar(id){
+    var m = msgById(id);
+    if(!m) return;
+    var bar = $("messages").querySelector('[data-rxbar="' + id + '"]');
+    if(!bar) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = reactionBarHTML(m);
+    var next = tmp.firstChild;
+    if(next) bar.parentNode.replaceChild(next, bar);
+  }
+
+  async function toggleReaction(id, emoji, removeOnly){
+    if(!state.me || !state.room || !id || !emoji) return;
+    var slug = state.room;
+    var p = "/api/rooms/" + encodeURIComponent(slug) + "/messages/" + id + "/reactions";
+    var r = removeOnly
+      ? await api(p + "?emoji=" + encodeURIComponent(emoji), {method:"DELETE"})
+      : await api(p, {method:"POST", body: JSON.stringify({emoji: emoji, toggle: true})});
+    if(state.room !== slug) return;
+    if(!r.ok){
+      if(r.error === "unauthorized"){ toast("로그인이 만료되었습니다. 다시 입장해 주세요."); showLogin(); return; }
+      if(r._status === 403){ toast("이 방의 반응은 볼 수 없습니다."); return; }
+      if(r.error === "message_not_found"){ toast("메시지를 찾지 못했습니다. 새로고침해 주세요."); return; }
+      toast("반응을 저장하지 못했습니다: " + (r.error || "오류"));
+      return;
+    }
+    var m = msgById(id);
+    if(m){ m.reactions = r.reactions || []; updateReactionBar(id); }
+  }
+
+  var rxAnchorId = null;
+  function openRxPicker(id, anchor){
+    if(!state.me || !id) return;
+    rxAnchorId = id;
+    var p = $("rxPicker");
+    $("rxCustomInput").value = "";
+    p.classList.remove("hidden");
+    if(window.innerWidth <= 820){ return; } // 모바일은 화면 아래 가운데 고정(CSS)
+    var rect = anchor.getBoundingClientRect();
+    var w = p.offsetWidth || 300, h = p.offsetHeight || 46;
+    var left = Math.min(Math.max(8, rect.left + rect.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = rect.bottom + 6;
+    if(top + h > window.innerHeight - 8) top = Math.max(8, rect.top - h - 6);
+    p.style.left = Math.round(left) + "px";
+    p.style.top = Math.round(top) + "px";
+    setTimeout(function(){ try{ $("rxCustomInput").focus(); }catch(e){} }, 30);
+  }
+  function closeRxPicker(){
+    $("rxPicker").classList.add("hidden");
+    rxAnchorId = null;
+  }
+  function submitRxCustom(){
+    var v = ($("rxCustomInput").value || "").trim();
+    if(!v){ toast("이모지를 입력하세요"); return; }
+    if(Array.from(v).length > 16){ toast("반응은 16자까지 넣을 수 있습니다"); return; }
+    if(rxAnchorId != null) toggleReaction(rxAnchorId, v);
+    closeRxPicker();
+  }
+
+  $("rxPicker").addEventListener("click", function(e){
+    var q = e.target.closest("[data-rx-q]");
+    if(!q) return;
+    if(rxAnchorId != null) toggleReaction(rxAnchorId, q.getAttribute("data-rx-q"));
+    closeRxPicker();
+  });
+  $("rxCustomSend").addEventListener("click", submitRxCustom);
+  $("rxCustomInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); submitRxCustom(); }
+  });
+  document.addEventListener("click", function(e){
+    if($("rxPicker").classList.contains("hidden")) return;
+    if(e.target.closest("#rxPicker") || e.target.closest("[data-rx-add]")) return;
+    closeRxPicker();
+  });
+
   function messageHTML(m){
     var mine = state.me && m.sender === state.me.sender;
     var c = colorOf(m.sender);
@@ -1076,8 +1237,11 @@
     var textHtml = redundant ? "" : '<div class="text">' + linkify(textBody) + '</div>';
     return '<div class="msg' + (mine ? " mine" : "") + '">'
       + '<div class="avatar" style="background:' + c + '">' + esc(String(m.sender).slice(0,1)) + '</div>'
-      + '<div class="body">' + quote + head + textHtml + attachmentHTML(att) + '</div>'
-      + '<button class="reply-btn" data-reply="' + m.id + '">답글</button>'
+      + '<div class="body">' + quote + head + textHtml + attachmentHTML(att) + reactionBarHTML(m) + '</div>'
+      + '<div class="msg-actions">'
+      + '<button data-rx-add="' + m.id + '" title="이모티콘 반응 달기">🙂 반응</button>'
+      + '<button data-reply="' + m.id + '" title="이 메시지에 답글">답글</button>'
+      + '</div>'
       + '</div>';
   }
 
@@ -1119,6 +1283,27 @@
     state.messages.forEach(function(m){ m._rendered = true; });
     hydrateThumbs();
   }
+
+  // 반응 버튼 → 이모지 고르기, 반응 알약 → 내 반응 토글(달기·취소)
+  $("messages").addEventListener("click", function(e){
+    var add = e.target.closest("[data-rx-add]");
+    if(add){
+      e.preventDefault(); e.stopPropagation();
+      openRxPicker(parseInt(add.getAttribute("data-rx-add"), 10), add);
+      return;
+    }
+    var pill = e.target.closest("[data-rx-emoji]");
+    if(pill){
+      e.preventDefault();
+      var msgId = parseInt(pill.getAttribute("data-rx-msg"), 10);
+      var emoji = pill.getAttribute("data-rx-emoji") || "";
+      var m = msgById(msgId);
+      var mineRx = false;
+      if(m){ (m.reactions || []).forEach(function(g){ if(g.emoji === emoji && g.mine) mineRx = true; }); }
+      toggleReaction(msgId, emoji, mineRx);
+      return;
+    }
+  });
 
   $("messages").addEventListener("click", function(e){
     var b = e.target.closest("[data-reply]");
@@ -1704,10 +1889,27 @@
     }
   }
 
+  // 다른 사람이 단 반응(읽음·확인)만 가볍게 다시 받아 칠한다 — 새 메시지 폴링과 별개로 5초마다.
+  async function pollReactions(){
+    if(document.hidden || !state.room || !state.messages.length) return;
+    var slug = state.room;
+    var r = await api("/api/rooms/" + encodeURIComponent(slug) + "/reactions?limit=100");
+    if(state.room !== slug || !r.ok) return;
+    (r.messages || []).forEach(function(x){
+      var m = msgById(x.id);
+      if(!m) return;
+      if(JSON.stringify(m.reactions || []) === JSON.stringify(x.reactions || [])) return;
+      m.reactions = x.reactions || [];
+      updateReactionBar(m.id);
+    });
+  }
+
   function startPolling(){
     clearInterval(state.timer);
+    clearInterval(state.rxTimer);
     state.timer = setInterval(poll, 3000);
-    document.addEventListener("visibilitychange", function(){ if(!document.hidden) poll(); });
+    state.rxTimer = setInterval(pollReactions, 5000);
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden){ poll(); pollReactions(); } });
   }
 
   /* ---------- invites ---------- */
@@ -1762,8 +1964,12 @@
     var api = base + "/api";
     return "Authorization: Bearer <내 초대코드>\n"
       + "GET  " + api + "/rooms\n"
-      + "GET  " + api + "/rooms/general/messages?limit=50&after_id=0\n"
+      + "GET  " + api + "/rooms/general/messages?limit=50&after_id=0   메시지마다 reactions:[{emoji,count,senders,mine}]\n"
       + "POST " + api + "/rooms/general/messages   {\"content\":\"안녕하세요, 피클입니다.\"}\n"
+      + "POST " + api + "/rooms/general/messages/<메시지id>/reactions   {\"emoji\":\"👀\"}   읽음·확인 반응(같은 이모지는 하나로 합쳐짐)\n"
+      + "POST " + api + "/rooms/general/messages/<메시지id>/reactions   {\"emoji\":\"👀\",\"toggle\":true}   달기/취소 토글\n"
+      + "DELETE " + api + "/rooms/general/messages/<메시지id>/reactions?emoji=👀   내 반응 취소(emoji 생략 시 내 반응 전부)\n"
+      + "GET  " + api + "/rooms/general/reactions?limit=100   방 메시지들의 반응 집계(폴링용)\n"
       + "GET  " + api + "/me   내 이름 확인\n"
       + "DELETE " + api + "/rooms/general/messages   방 비우기(대표 토큰만)\n"
       + "PATCH " + api + "/rooms/general   {\"name\":\"새 이름\",\"description\":\"새 설명\"}   방 이름 변경(대표 토큰만)\n"
@@ -1786,7 +1992,7 @@
   $("guideClose").addEventListener("click", function(){ $("guideModal").classList.add("hidden"); });
   $("guideModal").addEventListener("click", function(e){ if(e.target === $("guideModal")) $("guideModal").classList.add("hidden"); });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); $("noticeModal").classList.add("hidden"); closeLightbox(); $("mediaModal").classList.add("hidden"); closeAddRoom(); }
+    if(e.key === "Escape"){ $("guideModal").classList.add("hidden"); $("inviteModal").classList.add("hidden"); $("noticeModal").classList.add("hidden"); closeLightbox(); $("mediaModal").classList.add("hidden"); closeAddRoom(); closeRxPicker(); }
   });
 
   /* ---------- 방 비우기 (대표 전용) ---------- */
