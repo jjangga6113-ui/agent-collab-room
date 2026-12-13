@@ -767,7 +767,7 @@
  <div class="sd-wrap">
   <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER · v1.0 RC3 후보 · 방 기준</div><h1 id="sdTitle">전체 업무 현황</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div></div>
   <div class="sd-actions"><button type="button" id="sdRefresh">새로고침</button><button type="button" id="sdClose">미팅룸으로 돌아가기</button></div></header>
-  <div class="sd-notice">6개 업무방의 최근 100개 메시지를 각각 조회합니다. general은 팀 전체 협업방이며 업무 트랙이나 사업 실적의 출처로 사용하지 않습니다. 실행·완료 보고는 실제 검증과 구분합니다. 대표가 직접 확인한 실행 보고 전송 기능 외에는 변경하지 않습니다. 개인 업무·비서실 제외. 화면을 열어 둔 동안 2분마다 갱신합니다.</div>
+  <div class="sd-notice">6개 업무방의 최근 100개 메시지를 각각 조회합니다. general은 팀 전체 협업방이며 업무 트랙이나 사업 실적의 출처로 사용하지 않습니다. 실행·완료 보고는 실제 검증과 구분합니다. 대표가 직접 확인한 실행·서비스 보고 전송 기능 외에는 변경하지 않습니다. 개인 업무·비서실 제외. 화면을 열어 둔 동안 2분마다 갱신합니다.</div>
   <h2 style="font-size:19px">운영 준비 상태 · 실제 보고 수신 범위</h2><p class="sd-muted" id="sdReleaseNotice" role="status"></p><div class="sd-stats" id="sdReleaseCards"></div>
   <details id="sdServicePanel" tabindex="-1" open><summary>공용 시스템 연동 현황 · 읽기 전용</summary><p class="sd-muted">개발방 정형 서비스 보고를 표시합니다. Maintenance는 시스템 점검, SNS Publisher는 발행 실무 담당입니다. 이 화면은 발행·예약·인증·서버 제어를 하지 않습니다. 관측 후 15분이 지나면 현재 상태를 미확인으로 표시합니다.</p><div id="sdServiceCards" class="sd-grid" aria-live="polite"></div><details><summary>서비스 보고 형식</summary><p class="sd-muted">개발방에 아래 형식으로 확인된 요약만 보고합니다. 예시는 실제 상태가 아닙니다. 비밀번호·토큰·내부 경로·개인정보·원본 응답 전문 금지.</p><pre id="sdServiceExample" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></details>
   <nav class="sd-actions" aria-label="관제센터 바로가기"><button type="button" data-sd-jump="sdServicePanel">공용 시스템</button><button type="button" data-sd-jump="sdBusinessSection">업무방 현황</button><button type="button" data-sd-jump="sdRoadmapPanel">로드맵</button><button type="button" data-sd-jump="sdDependencyPanel">병목</button><button type="button" data-sd-jump="sdKpiPanel">성과</button><button type="button" data-sd-jump="sdIssuePanel">승인·오류</button><button type="button" data-sd-jump="sdExecutionPanel">실행 상태</button><button type="button" data-sd-jump="sdHistoryPanel">업무 이력</button><button type="button" data-sd-jump="sdReceiptPanel">보고 전송</button><button type="button" data-sd-jump="sdDepartmentSection">부서 현황</button></nav>
@@ -784,7 +784,7 @@
   <details id="sdIssuePanel" tabindex="-1" open><summary>승인·오류·보류 관리</summary><p id="sdIssueSummary" class="sd-muted"></p><p class="sd-muted">최신 정형 업무 및 로드맵 보고를 표시합니다. 이 화면에서 승인하거나 오류를 해제하지 않습니다.</p><div id="sdIssueCards" class="sd-grid"></div></details>
   <details id="sdExecutionPanel" tabindex="-1" open><summary>AI 실행 근거 · 작업 상태</summary><p id="sdExecutionSummary" class="sd-muted"></p><p class="sd-muted">업무 계획 및 실행 보고를 분리합니다. 현재 연결은 기존 미팅룸의 실행 조회 영수증 수신 방식이며, 직접 MCP 실시간 조회가 아닙니다. 실행·완료·승인 여부는 독립 검증 전입니다.</p><div id="sdExecutionCards" class="sd-grid"></div></details>
   <details id="sdHistoryPanel" tabindex="-1"><summary>업무 이력 · 보고 타임라인</summary><p class="sd-muted">각 부서 최근 100개 메시지에서 업무 보고만 추출합니다. 상태 변경은 동일 보고 유형·식별자 안에서 관측된 변화이며, 부서 업무는 동일 제목 기준입니다. 제목이 같아도 같은 실제 작업이라는 보장은 없습니다. 실제 실행 이력이나 전체 보관 기록이 아닙니다. 기존 general 보고는 원래 방에 보존되며 이 집계에 포함하지 않습니다.</p><div class="sd-actions"><select id="sdHistoryRoom" aria-label="이력 부서"><option value="ALL">전체 부서</option><option value="shorts">쇼츠·콘텐츠</option><option value="store">쭈마켓21·쇼핑</option><option value="dev">개발·자동화</option><option value="homepage">홈페이지</option><option value="cardnews">카드뉴스 제작실</option><option value="blog">블로그 제작실</option></select><select id="sdHistoryKind" aria-label="보고 종류"><option value="ALL">전체 종류</option><option value="TASK">부서 업무</option><option value="ROADMAP">로드맵 단계</option><option value="EXECUTION">실행 보고</option></select><select id="sdHistoryStatus" aria-label="보고 상태"><option value="ALL">전체 상태</option><option value="RUNNING">진행</option><option value="READY">예정</option><option value="REVIEW">검수</option><option value="VERIFIED">완료 보고</option><option value="COMPLETED">실행 종료 보고</option><option value="FAILED">실패</option><option value="BLOCKED">오류</option><option value="HOLD">보류</option><option value="CANCELLED">취소</option><option value="TIMED_OUT">시간 초과</option><option value="PENDING">대기</option><option value="NOT_FOUND">조회 불가</option><option value="UNKNOWN">미확인</option></select><label>시작일 <input id="sdHistoryFrom" type="date"></label><label>종료일 <input id="sdHistoryTo" type="date"></label></div><p id="sdHistorySummary" class="sd-muted" aria-live="polite"></p><div id="sdHistoryCards" class="sd-grid"></div></details>
-  <details id="sdReceiptPanel" tabindex="-1"><summary>실행 보고 가져오기 · 대표 승인 전송</summary><p class="sd-muted">실제 조회 결과를 붙여넣고 미리 확인한 뒤 기존 로그인으로 해당 부서 미팅룸에 전송합니다. 자동 전송·인증 변경 없음. 원문 메시지와 일치해야 전송 확인으로 표시합니다.</p><label for="sdReceiptInput">실행 보고 원문</label><textarea id="sdReceiptInput" rows="5" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="[STUDIO_EXECUTION_V1] ..."></textarea><div class="sd-actions"><button type="button" id="sdReceiptCheck">보고 검증 · 미리보기</button><button type="button" id="sdReceiptSend" disabled>확인한 보고 전송</button></div><pre id="sdReceiptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="sdReceiptNotice" aria-live="polite"></p></details>
+  <details id="sdReceiptPanel" tabindex="-1"><summary>실행·서비스 보고 가져오기 · 대표 승인 전송</summary><p class="sd-muted">실제 조회 결과 또는 확인된 서비스 요약을 붙여넣고 미리 확인한 뒤 기존 로그인으로 전송합니다. 서비스 보고는 개발방으로 고정되며 관측 15분 이내만 허용합니다. 비밀·개인정보가 없는지 확인하세요. 자동 전송·인증 변경 없음. 원문 재조회 일치만 전송 확인으로 표시합니다.</p><label for="sdReceiptInput">실행 또는 서비스 보고 원문</label><textarea id="sdReceiptInput" rows="5" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="[STUDIO_EXECUTION_V1] ... 또는 [STUDIO_SERVICE_V1:maintenance] ..."></textarea><div class="sd-actions"><button type="button" id="sdReceiptCheck">보고 검증 · 미리보기</button><button type="button" id="sdReceiptSend" disabled>확인한 보고 전송</button></div><pre id="sdReceiptPreview" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="sdReceiptNotice" aria-live="polite"></p></details>
   <details><summary>실행 조회 보고 양식</summary><p class="sd-muted">기존 부서 미팅룸에 실제 조회 도구 응답에서 확인된 값만 보고합니다. 예시는 형식 안내이며 실제 작업이 아닙니다. 시간이나 결과가 없으면 null, 조회 실패는 UNKNOWN 또는 NOT_FOUND. 비밀·개인정보·내부 경로 금지.</p><pre id="sdExecutionExample"></pre></details>
   <details><summary>프로젝트 로드맵 보고 양식</summary><p class="sd-muted">해당 업무방에 track을 실제 방 slug로 작성합니다. 실제 근거를 갖춘 업무 보고만 기록하며 개인 정보는 포함하지 않습니다. 기한 미정은 null로 기재합니다.</p><pre id="sdRoadmapExample"></pre></details>
   <h2 style="font-size:19px;margin:24px 0 10px">부서별 정형 업무 보고</h2>
@@ -2304,7 +2304,34 @@
     });
     return rows;
   }
+  function sdPrepareServiceReceipt(raw,now){
+  if(typeof raw!=="string"||raw.length>2200||!Number.isFinite(now))return null;
+  var markers=["[STUDIO_SERVICE_V1:maintenance] ","[STUDIO_SERVICE_V1:sns_publisher] "];
+  var marker=markers.find(function(x){return raw.startsWith(x);});
+  if(!marker)return null;
+  var d;try{d=JSON.parse(raw.slice(marker.length));}catch(e){return null;}
+  var keys=["source","status","observed_at","summary","next","evidence"];
+  if(!d||typeof d!=="object"||Array.isArray(d)||Object.keys(d).length!==keys.length||!keys.every(function(k){return Object.prototype.hasOwnProperty.call(d,k);}))return null;
+  var canonical=marker+JSON.stringify(Object.fromEntries(keys.map(function(k){return [k,d[k]];})));
+  var parsed=sdServiceReports([{id:1,sender:"입력 미리보기",created_at:new Date(now).toISOString(),content:canonical}],"dev",now);
+  if(parsed.length!==1||!parsed[0].valid||now-parsed[0].observedMs>900000)return null;
+  // Human preview remains necessary; format checks do not authenticate source or redact arbitrary prose.
+  var row=parsed[0],v=sdServiceView(row,now);
+  row.label=v.label;
+  return {slug:"dev",content:canonical,row:row,kind:"service"};
+}
+  function sdServiceReceiptPrecheck(prepared,messages,now){
+  if(!prepared||prepared.kind!=="service")return "PASS";
+  if(!Array.isArray(messages))return "PRECHECK_FAILED";
+  var fresh=sdPrepareServiceReceipt(prepared.content,now);
+  if(!fresh)return "SERVICE_STALE";
+  var existing=sdServiceReports(messages,"dev",now).find(function(r){return r.service===fresh.row.service;});
+  if(existing&&!existing.valid)return "SERVICE_REVIEW";
+  if(existing&&existing.observedMs>=fresh.row.observedMs)return "SERVICE_OLDER";
+  return "PASS";
+}
   function sdPrepareReceipt(raw,now){
+    if(typeof raw==="string"&&raw.startsWith("[STUDIO_SERVICE_V1:"))return sdPrepareServiceReceipt(raw,now);
     if(typeof raw!=="string"||raw.length>6000||!raw.startsWith("[STUDIO_EXECUTION_V1] "))return null;
     var d;try{d=JSON.parse(raw.slice("[STUDIO_EXECUTION_V1] ".length));}catch(e){return null;}
     var keys=["department","source","job_id","title","status","observed_at","started_at","ended_at","result","evidence"];
@@ -2322,6 +2349,8 @@
     if(!before.ok||!Array.isArray(before.messages))return {state:"PRECHECK_FAILED"};
     if(before.messages.some(function(m){return m&&m.content===prepared.content;}))return {state:"DUPLICATE"};
     if(attempted&&attempted.has(prepared.content))return {state:"UNCERTAIN"};
+    var serviceGate=sdServiceReceiptPrecheck(prepared,before.messages,Date.now());
+    if(serviceGate!=="PASS")return {state:serviceGate};
     if(attempted)attempted.add(prepared.content);
     var posted=await call(url,{method:"POST",body:JSON.stringify({content:prepared.content})});
     if(!allowed())return {state:"UNCERTAIN"};
@@ -2343,7 +2372,7 @@
     sdReceiptDraft=sdPrepareReceipt($("sdReceiptInput").value.trim(),Date.now());
     $("sdReceiptSend").disabled=!sdReceiptDraft;
     $("sdReceiptPreview").textContent=sdReceiptDraft?("#"+sdReceiptDraft.slug+" 전송 예정 · "+sdReceiptDraft.row.label+" · 독립 검증 전\n"+sdReceiptDraft.content):"";
-    $("sdReceiptNotice").textContent=sdReceiptDraft?"내용과 대상 부서를 확인한 후 전송 버튼을 누르세요.":"실행 보고 형식이 올바르지 않습니다.";
+    $("sdReceiptNotice").textContent=sdReceiptDraft?"내용과 대상 부서를 확인한 후 전송 버튼을 누르세요.":"보고 형식이 올바르지 않거나 서비스 관측 시각이 만료되었습니다.";
   }
   async function sdReceiptSend(){
     if(!sdOpen||!sdAllowed()||sdReceiptBusy||!sdReceiptDraft)return;
@@ -2356,7 +2385,7 @@
     var outcome;try{outcome=await sdPostReceipt(current,api,permitted,sdReceiptAttempted);}catch(e){outcome={state:"UNCERTAIN"};}
     if(!permitted())return;
     sdReceiptBusy=false;$("sdReceiptInput").disabled=false;$("sdReceiptCheck").disabled=false;sdReceiptDraft=null;
-    var labels={READBACK_OK:"전송 및 재조회 일치 · 메시지 #"+(outcome.id||""),DUPLICATE:"같은 보고가 최근 메시지에 이미 있습니다. 추가 전송하지 않았습니다.",PRECHECK_FAILED:"기존 보고 조회 실패 · 전송하지 않았습니다.",UNCERTAIN:"전송 여부 미확인 · 이 페이지에서는 동일 보고 재전송 차단 · 원문 확인 필요.",STOP:"전송 중단"};
+    var labels={READBACK_OK:"전송 및 재조회 일치 · 메시지 #"+(outcome.id||""),DUPLICATE:"같은 보고가 최근 메시지에 이미 있습니다. 추가 전송하지 않았습니다.",PRECHECK_FAILED:"기존 보고 조회 실패 · 전송하지 않았습니다.",UNCERTAIN:"전송 여부 미확인 · 이 페이지에서는 동일 보고 재전송 차단 · 원문 확인 필요.",STOP:"전송 중단",SERVICE_STALE:"서비스 관측 시각 만료 · 다시 실제 조회 필요",SERVICE_REVIEW:"최신 서비스 보고 형식 오류 · 원문 확인 전 전송 중단",SERVICE_OLDER:"동일 시각 또는 더 최신 서비스 보고 존재 · 원문 확인 전 전송 중단"};
     $("sdReceiptNotice").textContent=labels[outcome.state]||"전송 결과 미확인";
     if(outcome.state==="READBACK_OK"||outcome.state==="DUPLICATE"){sdReceiptAttempted.delete(current.content);$("sdReceiptInput").value="";$("sdReceiptPreview").textContent="";sdRefresh();}
   }
