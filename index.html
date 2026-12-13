@@ -2662,7 +2662,7 @@ function makeMeetingExport(deps) {
       if (initial && (r.messages.length !== 1 || !r.messages[0] || r.messages[0].id !== firstId)) throw Error('FIRST_PAGE_HOLD');
       let last = afterId;
       const records = [], files = [];
-      let totalBytes=0, held=null;
+      let totalBytes=0; const holds=[];
       for (const row of r.messages) {
         if (!row || typeof row !== 'object' || Array.isArray(row) || Object.keys(row).some(k => !allowedFields.has(k))) throw Error('ROW_FIELDS_HOLD');
         if (!Number.isSafeInteger(row.id) || row.id <= last) throw Error('ORDER_HOLD');
@@ -2700,9 +2700,8 @@ function makeMeetingExport(deps) {
         if (file) textFields.push(file.filename,file.uploaded_by||'');
         if (textFields.some(v=>sensitive.test(v))) {
           const other = /-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+\S+|\b(?:sk-|gpt-|dot-)[A-Za-z0-9_-]{12,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b01[016789][- ]?\d{3,4}[- ]?\d{4}\b|(?:api[_ -]?key|password|token|secret|비밀번호|인증키|접근키|초대코드)\s*[:=]\s*\S+|(?:\d[ -]?){12,}/i;
-          held={id:row.id,kind:textFields.some(v=>other.test(v))?'CREDENTIAL_OR_PERSONAL_PATTERN':'LINK_OR_PATH_PATTERN'};
-          if (!records.length) {const e=Error('SENSITIVE_REVIEW_HOLD');e.holdId=held.id;e.holdKind=held.kind;throw e;}
-          break;
+          holds.push({id:row.id,kind:textFields.some(v=>other.test(v))?'CREDENTIAL_OR_PERSONAL_PATTERN':'LINK_OR_PATH_PATTERN'});
+          last=row.id; continue;
         }
         if (new TextEncoder().encode(json).length>24000) throw Error('ROW_SIZE_HOLD');
         if (file) {
@@ -2720,13 +2719,13 @@ function makeMeetingExport(deps) {
         last = row.id;
       }
       guard(room);
-      if (!records.length) return {status:'EMPTY_UNVERIFIED',count:0};
-      const payload = JSON.stringify({format:'JOO_MEETING_EXPORT_V103',source:'supabase/wwnvddondjopouhoapvp',room,requested_after_id:afterId,observed_last_id:last,requested_limit:LIMIT,exported_at:deps.now(),complete:false,coverage:'UNVERIFIED_PAGE',review:'LOCAL_REVIEW_REQUIRED',attachments:'LOCAL_REVIEW_REQUIRED',records,files});
+      if (!records.length && !holds.length) return {status:'EMPTY_UNVERIFIED',count:0};
+      const payload = JSON.stringify({format:'JOO_MEETING_TRIAGE_V108',source:'supabase/wwnvddondjopouhoapvp',room,requested_after_id:afterId,observed_last_id:last,requested_limit:LIMIT,exported_at:deps.now(),complete:false,coverage:'OBSERVED_NOT_ARCHIVED',review:'LOCAL_REVIEW_REQUIRED',attachments:'LOCAL_REVIEW_REQUIRED',records,files,holds});
       if (new TextEncoder().encode(payload).length > 6200000) throw Error('PAGE_SIZE_HOLD');
       const envelope = JSON.stringify({payload,sha256:await deps.sha(payload)},null,2);
       guard(room);
-      await deps.download('JOO_meeting_'+room+'_'+afterId+'_'+last+'.json',envelope);
-      return {status:held?'PARTIAL_REVIEW_HOLD':'EXPORTED_UNREVIEWED',count:records.length,files:files.length,last,held};
+      await deps.download('JOO_meeting_triage_'+room+'_'+afterId+'_'+last+'.json',envelope);
+      return {status:'TRIAGE_UNREVIEWED',count:records.length,files:files.length,last,heldCount:holds.length};
     } finally { busy = false; }
   };
 }
@@ -2747,7 +2746,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = makeMeetin
       if(!/^[1-9]\d*$/.test(first)||!Number.isSafeInteger(Number(first))||Number(first)>=Number.MAX_SAFE_INTEGER){toast("유효한 최초 ID가 필요합니다.");return;}
       firstId=Number(first);
     }
-    if(!window.confirm("선택한 방의 원문 및 최대 4MiB 첨부를 로컬에 내려받습니다. 내용 검수 전 외부 공유/백업 금지. 계속할까요?"))return;
+    if(!window.confirm("선택한 방의 정상 원문 및 최대 4MiB 첨부와 보류 ID만 로컬에 내려받습니다. 보류 원문은 제외됩니다. 검수 전 외부 공유/백업 금지. 계속할까요?"))return;
     var session=state.me, epoch=exportSessionEpoch;
     exportClickBusy=true;
     $("meetingExportSide").disabled=true; $("meetingExportTop").disabled=true;
@@ -2766,11 +2765,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = makeMeetin
         download:async function(name,data){var url=URL.createObjectURL(new Blob([data],{type:"application/json"}));var a=document.createElement("a");try{a.href=url;a.download=name;document.body.appendChild(a);a.click();}finally{a.remove();setTimeout(function(){URL.revokeObjectURL(url);},6000);}}
       });
       var result=await run(Number(input),firstId);
-      if(result.status==="PARTIAL_REVIEW_HOLD"){
-        toast("부분 내보내기 "+result.count+"건, 마지막 ID "+result.last+" / 보류 ID "+result.held.id+" ("+result.held.kind+")");
-      }else{
-        toast(result.status==="EXPORTED_UNREVIEWED"?"내보내기 요청: "+result.count+"건, 첨부 "+result.files+"개, 마지막 ID "+result.last+" (로컬 검수 필요)":"조회 결과 없음 (완료 아님)");
-      }
+      if(result.status==="TRIAGE_UNREVIEWED"){
+        toast("검수 후보 "+result.count+"건 / 보류 "+result.heldCount+"건 / 조회 ID "+result.last+" (보관 완료 아님)");
+      }else{toast("조회 결과 없음 (완료 아님)");}
     }catch(e){
       var codes=new Set("BUSY SCOPE_HOLD CURSOR_HOLD FIRST_ID_HOLD FIRST_PAGE_HOLD RESPONSE_SCOPE_HOLD RESPONSE_HOLD ROW_FIELDS_HOLD ORDER_HOLD ROOM_HOLD ROW_TYPE_HOLD REPLY_HOLD ROOM_IDENTITY_HOLD ATTACHMENT_FIELDS_HOLD ATTACHMENT_ID_HOLD ATTACHMENT_META_HOLD ATTACHMENT_LIMIT_HOLD ATTACHMENT_HASH_HOLD DISPLAY_FIELD_HOLD REACTION_FIELDS_HOLD SENSITIVE_REVIEW_HOLD ROW_SIZE_HOLD ATTACHMENT_LENGTH_HOLD PAGE_SIZE_HOLD ATTACHMENT_RESPONSE_HOLD".split(" "));
       var code=e&&codes.has(e.message)?e.message:"UNKNOWN_HOLD";
