@@ -471,7 +471,7 @@
 <div id="app" class="app hidden">
   <aside class="sidebar">
     <div class="side-title"><span class="dot"></span> AI 팀 웹채팅방</div>
-    <button type="button" class="icon-btn" id="studioDashButton" hidden>업무 대시보드</button>
+    <button type="button" class="icon-btn" id="studioDashButton" hidden>통합 관제센터</button>
     <button type="button" class="icon-btn" id="meetingExportSide" hidden>회의 내보내기</button>
     <div id="roomList" style="display:flex;flex-direction:column;gap:4px"></div>
     <button class="add-room" id="addRoomBtn" title="새 방 만들기 (대표 전용)">+ 방 추가</button>
@@ -495,7 +495,7 @@
       </div>
       <div class="spacer"></div>
       <span id="meChip" class="chip">-</span>
-      <button type="button" class="icon-btn" id="studioDashButtonMobile" hidden>대시보드</button>
+      <button type="button" class="icon-btn" id="studioDashButtonMobile" hidden>통합 관제센터</button>
     <button type="button" class="icon-btn" id="meetingExportTop" hidden>회의 내보내기</button>
       <button class="icon-btn" id="mediaBtn" title="공용 미디어함 — 모든 방의 이미지·영상 모아 보기"><span class="full-label">📁 미디어함</span><span class="short-label">📁</span></button>
       <button class="icon-btn" id="guideBtn" title="사용 설명서">설명서</button>
@@ -765,7 +765,7 @@
 
 <section id="studioDash" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
  <div class="sd-wrap">
-  <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER · v1.0 RC3 후보 · 방 기준</div><h1 id="sdTitle">전체 업무 현황</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div></div>
+  <header class="sd-head"><div><div class="sd-muted">JOO AI STUDIO · CONTROL CENTER · v1.0 RC3 후보 · 방 기준</div><h1 id="sdTitle">통합 관제센터</h1><div class="sd-muted" id="sdUpdated" role="status">아직 조회하지 않음</div><p class="sd-muted" id="sdAuthNotice" role="status">실제 인증 확인: 아직 확인하지 않음</p></div>
   <div class="sd-actions"><button type="button" id="sdRefresh">새로고침</button><button type="button" id="sdClose">미팅룸으로 돌아가기</button></div></header>
   <div class="sd-notice">6개 업무방의 최근 100개 메시지를 각각 조회합니다. general은 팀 전체 협업방이며 업무 트랙이나 사업 실적의 출처로 사용하지 않습니다. 실행·완료 보고는 실제 검증과 구분합니다. 대표가 직접 확인한 실행·서비스 보고 전송 기능 외에는 변경하지 않습니다. 개인 업무·비서실 제외. 화면을 열어 둔 동안 2분마다 갱신합니다.</div>
   <h2 style="font-size:19px">운영 준비 상태 · 실제 보고 수신 범위</h2><p class="sd-muted" id="sdReleaseNotice" role="status"></p><div class="sd-stats" id="sdReleaseCards"></div>
@@ -2165,7 +2165,17 @@
   var sdRoomTopics={shorts:"유튜브 · 네이버 클립",store:"쭈마켓21 · 해외구매대행",dev:"AI Studio · 개발 · 자동화",homepage:"JOO IN WORLD · 홈페이지",cardnews:"카드뉴스 · 인스타그램 카드뉴스",blog:"네이버 블로그 · AI 취업 프롬프트팩"};
   var sdStates={RUNNING:"진행 보고",READY:"예정",REVIEW:"검수/승인 대기",VERIFIED:"완료 보고",HOLD:"보류",BLOCKED:"오류",UNKNOWN:"미확인"};
   var sdData=[],sdTracks=[],sdPlans=Object.create(null),sdKpis=Object.create(null),sdExec=[],sdHistoryRows=[],sdHistoryScanned=0,sdEpoch=0,sdOpen=false,sdPreviousFocus=null,sdTimer=null;
-  var sdServiceRows=[];
+  var sdServiceRows=[],sdAuthCheck=null;
+  function sdVerifySession(me,expected){
+  if(!me||me._status!==200||me.ok!==true)return {ok:false,reason:"인증 API 응답 미확인"};
+  if(!expected||expected.kind!=="ceo"||me.kind!=="ceo"||typeof expected.sender!=="string"||!expected.sender||me.sender!==expected.sender)return {ok:false,reason:"현재 로그인 신원과 서버 응답 불일치"};
+  return {ok:true,reason:"대표 세션 서버 재확인"};
+}
+  function sdAuthLabel(session,rows,now){
+  if(!session||session.ok!==true)return "실제 인증 확인: "+(session?session.reason:"아직 확인하지 않음");
+  var n=Array.isArray(rows)?rows.filter(function(x){return x.fetched===true;}).length:0;
+  return "실제 인증 확인: 대표 세션 일치 · 업무방 조회 "+n+"/6 · "+new Date(now).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · 읽기 검증만";
+}
   function sdServiceReports(messages,slug,now){
   var definitions=[["maintenance","maintenance_status"],["sns_publisher","publisher_report"]];
   var result=[];
@@ -2649,19 +2659,25 @@
     if(!list.length)cards.append(sdElement("p","표시할 업무가 없습니다.","sd-muted"));
   }
   function sdClose(){
-    sdEpoch++;sdOpen=false;sdServiceRows=[];$("sdServiceCards").replaceChildren();sdReceiptReset();sdAvailableRooms=new Set();$("sdSupportCards").replaceChildren();$("sdReleaseCards").replaceChildren();$("sdReleaseNotice").textContent="";sdKpis=Object.create(null);$("sdKpiCards").replaceChildren();$("sdDepartmentMetrics").replaceChildren();$("sdKpiSummary").textContent="";$("sdDependencyCards").replaceChildren();$("sdDependencySummary").textContent="";sdHistoryRows=[];sdHistoryScanned=0;$("sdHistoryCards").replaceChildren();$("sdHistorySummary").textContent="";sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
+    sdEpoch++;sdOpen=false;sdAuthCheck=null;$("sdAuthNotice").textContent=sdAuthLabel(null,[],Date.now());sdServiceRows=[];$("sdServiceCards").replaceChildren();sdReceiptReset();sdAvailableRooms=new Set();$("sdSupportCards").replaceChildren();$("sdReleaseCards").replaceChildren();$("sdReleaseNotice").textContent="";sdKpis=Object.create(null);$("sdKpiCards").replaceChildren();$("sdDepartmentMetrics").replaceChildren();$("sdKpiSummary").textContent="";$("sdDependencyCards").replaceChildren();$("sdDependencySummary").textContent="";sdHistoryRows=[];sdHistoryScanned=0;$("sdHistoryCards").replaceChildren();$("sdHistorySummary").textContent="";sdData=[];sdTracks=[];sdPlans=Object.create(null);sdExec=[];$("sdExecutionCards").replaceChildren();$("sdExecutionSummary").textContent="";$("sdIssueCards").replaceChildren();$("sdIssueSummary").textContent="";clearInterval(sdTimer);sdTimer=null;$("studioDash").hidden=true;$("sdCards").replaceChildren();$("sdBusinessCards").replaceChildren();$("sdRoadmapCards").replaceChildren();$("sdStats").replaceChildren();
     $("sdUpdated").textContent="아직 조회하지 않음";$("sdRefresh").disabled=false;
     $("app").inert=false;
     if(sdPreviousFocus&&sdAllowed())sdPreviousFocus.focus();sdPreviousFocus=null;
   }
   async function sdRefresh(){
     if(!sdOpen||!sdAllowed()||$("sdRefresh").disabled)return;
-    var epoch=++sdEpoch;sdServiceRows=[];sdRenderServices();$("sdRefresh").disabled=true;$("sdUpdated").textContent="부서별 최근 보고 조회 중…";
+    var epoch=++sdEpoch;sdAuthCheck=null;$("sdAuthNotice").textContent="실제 인증 확인: 서버 응답 조회 중";sdServiceRows=[];sdRenderServices();$("sdRefresh").disabled=true;$("sdUpdated").textContent="부서별 최근 보고 조회 중…";
     try{
+    var expectedSession=state.me,identity=await api("/api/me");
+    if(epoch!==sdEpoch||!sdOpen||!sdAllowed()||state.me!==expectedSession)return;
+    if(identity._status===401){sdClose();showLogin();return;}
+    sdAuthCheck=sdVerifySession(identity,expectedSession);
+    $("sdAuthNotice").textContent=sdAuthLabel(sdAuthCheck,[],Date.now());
+    if(!sdAuthCheck.ok){sdAvailableRooms=new Set();sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"현재 인증 서버 재확인 실패"};});sdRender();$("sdUpdated").textContent="인증 확인 실패 · 최신 상태 미확인";$("sdRefresh").disabled=false;return;}
     var result=await api("/api/rooms");
-    if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
+    if(epoch!==sdEpoch||!sdOpen||!sdAllowed()||state.me!==expectedSession)return;
     if(result._status===401){sdClose();showLogin();return;}
-    if(!result.ok||!Array.isArray(result.rooms)){sdAvailableRooms=new Set();
+    if(result._status!==200||!result.ok||!Array.isArray(result.rooms)){sdAvailableRooms=new Set();
       sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;
       sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"방 목록 조회 실패"};});sdRender();$("sdUpdated").textContent="조회 실패 · 최신 업무 미확인";$("sdRefresh").disabled=false;return;
     }
@@ -2673,14 +2689,14 @@
       var r=await api("/api/rooms/"+encodeURIComponent(base.slug)+"/messages?limit=100");
       if(epoch!==sdEpoch||!sdOpen||!sdAllowed())return;
       if(r._status===401){sdClose();showLogin();return;}
-      if(!r.ok||!Array.isArray(r.messages)){failed++;rows.push(Object.assign(base,{status:"UNKNOWN",reason:"부서 메시지 조회 실패 또는 응답 형식 오류"}));continue;}
+      if(r._status!==200||!r.ok||!Array.isArray(r.messages)||(typeof r.room==="string"&&r.room!==base.slug)){failed++;rows.push(Object.assign(base,{status:"UNKNOWN",reason:"부서 메시지 조회 실패 또는 응답 형식 오류"}));continue;}
       if(base.slug==="dev")services=sdServiceReports(r.messages,base.slug,Date.now());
       Object.assign(plans,sdMilestones(r.messages,Date.now(),base.slug));Object.assign(kpis,sdKpiReports(r.messages,Date.now(),new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"}),base.slug));
       if(r.ok){exec=exec.concat(sdExecutionReceipts(r.messages,base.slug,Date.now()));if(Array.isArray(r.messages)){scanned+=Math.min(r.messages.length,100);history=history.concat(sdHistory(r.messages,base.slug,Date.now()));}}
       rows.push(Object.assign(base,{fetched:true},sdParse(r.messages,Date.now())));
     }
-    sdServiceRows=services;sdData=rows;sdTracks=tracks;sdPlans=plans;sdKpis=kpis;sdExec=exec;sdHistoryRows=sdHistoryTransitions(history);sdHistoryScanned=scanned;sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+(failed?"부분 조회 실패 "+failed+"/"+sdRooms.length+" 업무방 · 누락 상태 미확인":sdRooms.length+"/"+sdRooms.length+" 업무방 조회 응답 확인")+" · 보고 기반 / 자동 변경 없음";$("sdRefresh").disabled=false;
-    }catch(e){if(epoch===sdEpoch&&sdOpen&&sdAllowed()){sdServiceRows=[];sdAvailableRooms=new Set();sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"통합 조회 오류"};});sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;try{sdRender();}catch(ignore){}$("sdUpdated").textContent="통합 조회 오류 · 최신 상태 미확인";$("sdRefresh").disabled=false;}}
+    sdServiceRows=services;sdData=rows;sdTracks=tracks;sdPlans=plans;sdKpis=kpis;sdExec=exec;sdHistoryRows=sdHistoryTransitions(history);sdHistoryScanned=scanned;$("sdAuthNotice").textContent=sdAuthLabel(sdAuthCheck,rows,Date.now());sdRender();$("sdUpdated").textContent="최근 조회: "+new Date().toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST · "+(failed?"부분 조회 실패 "+failed+"/"+sdRooms.length+" 업무방 · 누락 상태 미확인":sdRooms.length+"/"+sdRooms.length+" 업무방 조회 응답 확인")+" · 보고 기반 / 자동 변경 없음";$("sdRefresh").disabled=false;
+    }catch(e){if(epoch===sdEpoch&&sdOpen&&sdAllowed()){sdAuthCheck=null;$("sdAuthNotice").textContent="실제 인증 확인: 조회 중 오류 · 미확인";sdServiceRows=[];sdAvailableRooms=new Set();sdData=sdRooms.map(function(v){return {slug:v[0],name:v[1],status:"UNKNOWN",reason:"통합 조회 오류"};});sdTracks=[];sdPlans=Object.create(null);sdKpis=Object.create(null);sdExec=[];sdHistoryRows=[];sdHistoryScanned=0;try{sdRender();}catch(ignore){}$("sdUpdated").textContent="통합 조회 오류 · 최신 상태 미확인";$("sdRefresh").disabled=false;}}
   }
   function sdEnter(){
     if(!sdAllowed())return;
