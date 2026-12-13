@@ -1179,11 +1179,12 @@
     $("rxCustomInput").value = "";
     p.classList.remove("hidden");
     if(window.innerWidth <= 820){ return; } // 모바일은 화면 아래 가운데 고정(CSS)
-    // 반응 줄이 있으면 그 아래에 띄운다 — 동작 버튼은 메시지 행 오른쪽 끝이라 본문과 멀다.
+    // 반응 줄이 있으면 그 왼쪽 아래에 띄운다 — 동작 버튼은 메시지 행 오른쪽 끝이라 본문과 멀다.
     var bar = $("messages").querySelector('[data-rxbar="' + id + '"]');
     var rect = (bar || anchor).getBoundingClientRect();
     var w = p.offsetWidth || 300, h = p.offsetHeight || 46;
-    var left = Math.min(Math.max(8, rect.left + rect.width / 2 - w / 2), window.innerWidth - w - 8);
+    var left = bar ? rect.left : (rect.left + rect.width / 2 - w / 2);
+    left = Math.min(Math.max(8, left), window.innerWidth - w - 8);
     var top = rect.bottom + 6;
     if(top + h > window.innerHeight - 8) top = Math.max(8, rect.top - h - 6);
     p.style.left = Math.round(left) + "px";
