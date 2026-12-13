@@ -2643,16 +2643,23 @@ function makeMeetingExport(deps) {
   };
   const allowedFields = new Set(['id','room_slug','sender','role','content','reply_to_id','created_at','attachment','file_id','color','emoji','room','reactions']);
   const sensitive = /-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+\S+|\b(?:sk-|gpt-|dot-)[A-Za-z0-9_-]{12,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b01[016789][- ]?\d{3,4}[- ]?\d{4}\b|(?:api[_ -]?key|password|token|secret|비밀번호|인증키|접근키|초대코드)\s*[:=]\s*\S+|https?:\/\/|[A-Za-z]:\\|(?:\d[ -]?){12,}/i;
-  return async function exportPage(afterId) {
+  return async function exportPage(afterId, firstId) {
     if (busy) throw Error('BUSY');
     const room = deps.room();
     guard(room);
     if (!Number.isSafeInteger(afterId) || afterId < 0) throw Error('CURSOR_HOLD');
+    const initial = afterId === 0;
+    if (initial && (!Number.isSafeInteger(firstId) || firstId < 1 || firstId >= Number.MAX_SAFE_INTEGER)) throw Error('FIRST_ID_HOLD');
     busy = true;
     try {
-      const r = await deps.api('/api/rooms/' + encodeURIComponent(room) + '/messages?after_id=' + afterId + '&limit=' + LIMIT, {method:'GET', redirect:'error', cache:'no-store'});
+      // Server v1.10.0: zero after_id defaults to the newest records.
+      // before_id=firstId+1 must return exactly the first existing row.
+      const cursor = initial ? 'before_id=' + (firstId + 1) : 'after_id=' + afterId;
+      const r = await deps.api('/api/rooms/' + encodeURIComponent(room) + '/messages?' + cursor + '&limit=' + LIMIT, {method:'GET', redirect:'error', cache:'no-store'});
       guard(room);
       if (!r || r.ok !== true || r._status !== 200 || !Array.isArray(r.messages) || r.messages.length > LIMIT) throw Error('RESPONSE_HOLD');
+      if (r.room !== room || r.count !== r.messages.length) throw Error('RESPONSE_SCOPE_HOLD');
+      if (initial && (r.messages.length !== 1 || !r.messages[0] || r.messages[0].id !== firstId)) throw Error('FIRST_PAGE_HOLD');
       let last = afterId;
       const records = [], files = [];
       let totalBytes=0, held=null;
@@ -2666,14 +2673,17 @@ function makeMeetingExport(deps) {
         let file = null;
         if (row.attachment != null || row.file_id != null) {
           const a = row.attachment;
-          const keys = new Set(['id','filename','mime_type','size_bytes','uploaded_by','is_image','is_video','sha256','room_slug','message_id','created_at']);
+          const keys = new Set(['id','filename','mime_type','size_bytes','uploaded_by','is_image','is_video','sha256','room_slug','message_id','created_at','room','kind','download_url','inline_url']);
           if (!a || typeof a !== 'object' || Array.isArray(a) || Object.keys(a).some(k=>!keys.has(k))) throw Error('ATTACHMENT_FIELDS_HOLD');
-          if (typeof a.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(a.id) || (row.file_id != null && row.file_id !== a.id) || ('room_slug' in a && a.room_slug !== room) || ('message_id' in a && a.message_id !== row.id)) throw Error('ATTACHMENT_ID_HOLD');
+          if (typeof a.id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(a.id) || (row.file_id != null && row.file_id !== a.id) || ('room_slug' in a && a.room_slug !== room) || ('room' in a && a.room !== room) || ('message_id' in a && a.message_id !== row.id)) throw Error('ATTACHMENT_ID_HOLD');
           if (typeof a.filename !== 'string' || !a.filename || a.filename.length>200 || /[\\/\x00-\x1f]/.test(a.filename) || typeof a.mime_type !== 'string' || !/^[a-zA-Z0-9.+_-]+\/[a-zA-Z0-9.+_-]+$/.test(a.mime_type)) throw Error('ATTACHMENT_META_HOLD');
           if (!Number.isSafeInteger(a.size_bytes) || a.size_bytes<0 || a.size_bytes>2097152 || totalBytes+a.size_bytes>4194304 || files.some(f=>f.id===a.id)) throw Error('ATTACHMENT_LIMIT_HOLD');
           if (a.sha256 != null && (typeof a.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(a.sha256))) throw Error('ATTACHMENT_HASH_HOLD');
           if (['is_image','is_video'].some(k=>k in a && typeof a[k] !== 'boolean') || ['uploaded_by','created_at'].some(k=>k in a && a[k] !== null && typeof a[k] !== 'string')) throw Error('ATTACHMENT_META_HOLD');
           if (a.created_at != null && !Number.isFinite(Date.parse(a.created_at))) throw Error('ATTACHMENT_META_HOLD');
+          const kind = a.mime_type.startsWith('image/') ? 'image' : a.mime_type.startsWith('video/') ? 'video' : 'file';
+          const fileUrl = BASE+'/api/files/'+encodeURIComponent(a.id);
+          if (('kind' in a && a.kind !== kind) || ('download_url' in a && a.download_url !== fileUrl) || ('inline_url' in a && a.inline_url !== fileUrl+'?inline=1')) throw Error('ATTACHMENT_META_HOLD');
           file=a;
         }
         if (['color','emoji'].some(k=>k in row && row[k] !== null && typeof row[k] !== 'string')) throw Error('DISPLAY_FIELD_HOLD');
@@ -2730,6 +2740,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = makeMeetin
     var input=window.prompt("이전 메시지 ID (0부터, 최대 10건, 전체 보존 아님)","0");
     if(input===null) return;
     if(!/^(0|[1-9]\d*)$/.test(input) || !Number.isSafeInteger(Number(input))){toast("유효한 ID가 필요합니다.");return;}
+    var firstId;
+    if(Number(input)===0){
+      var first=window.prompt("이 방의 최초 메시지 ID (원천 ID 목록 기준, 첫 1건 검증)", selectedRoom==="general"?"1":"");
+      if(first===null)return;
+      if(!/^[1-9]\d*$/.test(first)||!Number.isSafeInteger(Number(first))||Number(first)>=Number.MAX_SAFE_INTEGER){toast("유효한 최초 ID가 필요합니다.");return;}
+      firstId=Number(first);
+    }
     if(!window.confirm("선택한 방의 원문 및 최대 4MiB 첨부를 로컬에 내려받습니다. 내용 검수 전 외부 공유/백업 금지. 계속할까요?"))return;
     var session=state.me, epoch=exportSessionEpoch;
     exportClickBusy=true;
@@ -2748,14 +2765,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = makeMeetin
         },
         download:async function(name,data){var url=URL.createObjectURL(new Blob([data],{type:"application/json"}));var a=document.createElement("a");try{a.href=url;a.download=name;document.body.appendChild(a);a.click();}finally{a.remove();setTimeout(function(){URL.revokeObjectURL(url);},6000);}}
       });
-      var result=await run(Number(input));
+      var result=await run(Number(input),firstId);
       if(result.status==="PARTIAL_REVIEW_HOLD"){
         toast("부분 내보내기 "+result.count+"건, 마지막 ID "+result.last+" / 보류 ID "+result.held.id+" ("+result.held.kind+")");
       }else{
         toast(result.status==="EXPORTED_UNREVIEWED"?"내보내기 요청: "+result.count+"건, 첨부 "+result.files+"개, 마지막 ID "+result.last+" (로컬 검수 필요)":"조회 결과 없음 (완료 아님)");
       }
     }catch(e){
-      var codes=new Set("BUSY SCOPE_HOLD CURSOR_HOLD RESPONSE_HOLD ROW_FIELDS_HOLD ORDER_HOLD ROOM_HOLD ROW_TYPE_HOLD REPLY_HOLD ROOM_IDENTITY_HOLD ATTACHMENT_FIELDS_HOLD ATTACHMENT_ID_HOLD ATTACHMENT_META_HOLD ATTACHMENT_LIMIT_HOLD ATTACHMENT_HASH_HOLD DISPLAY_FIELD_HOLD REACTION_FIELDS_HOLD SENSITIVE_REVIEW_HOLD ROW_SIZE_HOLD ATTACHMENT_LENGTH_HOLD PAGE_SIZE_HOLD ATTACHMENT_RESPONSE_HOLD".split(" "));
+      var codes=new Set("BUSY SCOPE_HOLD CURSOR_HOLD FIRST_ID_HOLD FIRST_PAGE_HOLD RESPONSE_SCOPE_HOLD RESPONSE_HOLD ROW_FIELDS_HOLD ORDER_HOLD ROOM_HOLD ROW_TYPE_HOLD REPLY_HOLD ROOM_IDENTITY_HOLD ATTACHMENT_FIELDS_HOLD ATTACHMENT_ID_HOLD ATTACHMENT_META_HOLD ATTACHMENT_LIMIT_HOLD ATTACHMENT_HASH_HOLD DISPLAY_FIELD_HOLD REACTION_FIELDS_HOLD SENSITIVE_REVIEW_HOLD ROW_SIZE_HOLD ATTACHMENT_LENGTH_HOLD PAGE_SIZE_HOLD ATTACHMENT_RESPONSE_HOLD".split(" "));
       var code=e&&codes.has(e.message)?e.message:"UNKNOWN_HOLD";
       var reason=(code==="SENSITIVE_REVIEW_HOLD"&&Number.isSafeInteger(e.holdId)&&e.holdId>0&&["LINK_OR_PATH_PATTERN","CREDENTIAL_OR_PERSONAL_PATTERN"].includes(e.holdKind))?" / ID "+e.holdId+" ("+e.holdKind+")":"";
       toast("내보내기 보류: "+code+reason);
