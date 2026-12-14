@@ -1,0 +1,21 @@
+name: SNS Publisher release rehearsal
+on:
+  push:
+    branches: [sns-stability-ci-20261214]
+    paths:
+      - 'sns-publisher/linkedin-publish-v2.html'
+      - 'sns-publisher/tests/release-check.mjs'
+      - '.github/workflows/sns-publisher-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check CSP and isolated promotion and rollback
+        run: node sns-publisher/tests/release-check.mjs
