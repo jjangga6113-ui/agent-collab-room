@@ -40,7 +40,7 @@ function renderIntegration(j){
  const a=accounts.find(x=>x.platform===k);let state=({LOCAL_VALID:"로컬 인증 유효",LOCAL_EXPIRED_OR_RESTRICTED:"로컬 인증 만료 / 제한",NO_CONNECTED_RECORD:"독립 인증 기록 없음",UNKNOWN:"조회 불가"})[a?.local_status]||"미확인",detail=integrationDate(a?.expires_at);
  if(k==="instagram"||k==="facebook"){const p=j.meta_probe,checks=p?.checks?.filter(x=>x.platform===k)||[];if(checks.length===3&&new Set(checks.map(x=>x.brand)).size===3&&checks.every(x=>x.ok===true)){state="이전 읽기 실측 3/3 성공";detail=integrationDate(p.checked_at)+" · 현재 실시간 권한 별도 확인"}}
  if(k==="threads"){const q=j.threads||[],p=j.threads_probe,checks=p?.checks||[];state=q.length===3&&q.every(x=>x.local_valid&&x.mode==="candidate")?"운영 토큰 3/3 로컬 유효":"운영 토큰 점검 필요";detail=q.map(x=>x.brand+" "+integrationDate(x.expires_at)).join(" / ");if(checks.length===3&&checks.every(x=>x.ok===true))detail+=" · 삭제 권한 실측 "+integrationDate(p.checked_at)}
- if(k==="wordpress"){state+=" · 기존 WordPress MCP 별도 경로";detail="이 화면은 독립 SNS 인증 기록만 조회"}
+ if(k==="wordpress"){const w=j.wordpress;if(w?.status==="connected"&&w.post_read_verified){state="독립 인증 연결 · 비공개 초안 조회 검증";detail="검증 "+integrationDate(w.verified_at)+" · "+(w.token_expires_at?"만료 "+integrationDate(w.token_expires_at):"공급자 만료일 미제공")+" · 실제 발행 미검증"}else{state+=" · 기존 WordPress MCP 별도 경로";detail="독립 인증 조회 필요"}}
  row(t,[names[k]||k,state,detail])
  }
  const y=j.youtube,m=j.mcp;show("integrationYoutube",y?"YouTube 갱신 검증: "+integrationDate(y.refresh_verified_at)+" · 액세스 만료: "+integrationDate(y.token_expires_at)+" · 기존 갱신 권한 한계: "+integrationDate(y.refresh_use_until)+" · 최근 작업: "+(y.last_attempt?.status||y.last_attempt?.state||"없음"):"YouTube 갱신 정보 미확인");
