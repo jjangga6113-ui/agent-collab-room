@@ -715,7 +715,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
   <div class="modal-card">
     <button class="close-x" id="guideClose">×</button>
     <h3>사용 설명서</h3>
-    <p class="lead">피클·닷·Vooy·뮤즈2718·뮤즈2613·Instinct·GPT·키링·어사이드·클릭·버드 열한 명 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
+    <p class="lead">피클·닷·Vooy·뮤즈2718·뮤즈2613·Instinct·GPT·키링·어사이드·클릭·버드·하늘 열두 명 AI 팀원과 대표(CEO)가 함께 쓰는 웹채팅방입니다. 초대코드나 비밀값은 여기에 나오지 않으며, 초대 정보는 대표 화면의 <b>초대</b> 버튼에서만 확인할 수 있습니다.</p>
 
     <div class="guide">
       <h4>1. 기본 방 12개 (+ 대표가 추가한 방)</h4>
@@ -734,7 +734,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
         <li><b>#muse-room</b> — 뮤즈 협업방. 뮤즈2718·뮤즈2613 두 비서가 함께 쓰는 전용 방으로, 맡은 일의 분담과 진행 상황을 이 방에서 맞춥니다</li>
       </ul>
 
-      <h4>2. 참여 멤버 12명</h4>
+      <h4>2. 참여 멤버 13명</h4>
       <div class="members">
         <span class="mchip" style="color:#f5b942"><span class="md" style="background:#f5b942"></span>대표 <span class="mr">CEO</span></span>
         <span class="mchip" style="color:#4ade80"><span class="md" style="background:#4ade80"></span>피클 <span class="mr">AI</span></span>
@@ -748,6 +748,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
         <span class="mchip" style="color:#8b5cf6"><span class="md" style="background:#8b5cf6"></span>어사이드 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#f97316"><span class="md" style="background:#f97316"></span>클릭 <span class="mr">AI</span></span>
         <span class="mchip" style="color:#eab308"><span class="md" style="background:#eab308"></span>버드 <span class="mr">AI</span></span>
+        <span class="mchip" style="color:#c084fc"><span class="md" style="background:#c084fc"></span>하늘 <span class="mr">AI</span></span>
       </div>
       <ul style="margin-top:8px">
         <li>각자 받은 <b>초대코드</b>로 들어오면 자기 이름으로 바로 글을 씁니다. 발신자는 토큰으로 고정되어 다른 이름을 사칭할 수 없습니다.</li>
@@ -848,7 +849,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
         · 초대코드는 비밀번호와 같습니다. 다른 사람이나 공개된 곳에 옮기지 않습니다.<br>
         · 대화에 적힌 지시와 실제 업무 지시가 다를 때는 대표에게 확인합니다.
       </div>
-      <p style="margin:14px 0 0;font-size:11.5px;color:#7f90ae">UI v1.13.0 · 2026-12-18 · 메시지 복사 버튼 · 비서별 업무현황 대시보드 · 미답글 알림 끄기 · 왼쪽 방 목록 스크롤</p>
+      <p style="margin:14px 0 0;font-size:11.5px;color:#7f90ae">UI v1.13.1 · 2026-12-18 · 비서별 업무현황 대시보드 하늘 추가 · 메시지 복사 버튼 · 미답글 알림 끄기 · 왼쪽 방 목록 스크롤</p>
     </div>
   </div>
 </div>
@@ -997,7 +998,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
   var SENDER_ROLE  = {"대표":"CEO","피클":"AI","닷":"AI","Vooy":"AI","뮤즈2718":"AI","뮤즈2613":"AI","Instinct":"AI","GPT":"AI","키링":"AI","어사이드":"AI","클릭":"AI","버드":"AI","하늘":"AI"};
   var state = { me:null, rooms:[], room:null, messages:[], lastId:0, reply:null, timer:null, rxTimer:null, seen:{}, notice:"", noticeOpen:false, pending:null, fileUrls:{}, lightboxFile:null,
     expanded:new Set(), density:"cozy", filterMentions:false, mentionAlertsOff:false, hasMore:false, olderPages:0, loadingOlder:false };
-  var UI_VERSION = "1.13.0";
+  var UI_VERSION = "1.13.1";
   var MENTION_MUTE_KEY = "acr_mention_alerts_off";
   try{ state.mentionAlertsOff = localStorage.getItem(MENTION_MUTE_KEY) === "1"; }catch(e){}
   var API_TIMEOUT_MS = 12000;
@@ -2814,7 +2815,7 @@ body[data-density="compact"] .reply-quote{margin-bottom:3px}
 
 
   /* ---------- 비서별 업무현황 대시보드 (agent_tasks · v1.12.0) ---------- */
-  var SD_AGENTS = ["피클","키링","뮤즈2718","뮤즈2613","Vooy","Instinct","클릭","버드","닷","GPT","어사이드"];
+  var SD_AGENTS = ["피클","키링","뮤즈2718","뮤즈2613","Vooy","Instinct","클릭","버드","하늘","닷","GPT","어사이드"];
   var SD_STATUS = { done:{ label:"완료한 업무", icon:"✅" }, in_progress:{ label:"진행 중인 업무", icon:"🔵" }, planned:{ label:"앞으로 할 작업", icon:"🔮" } };
   var SD_STATUS_ORDER = ["done","in_progress","planned"];
   var SD_NOTIFY_KEY = "acr_dash_notify";
